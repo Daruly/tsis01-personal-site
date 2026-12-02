@@ -22,5 +22,6 @@ SOFTWARE.
 
 ---
 The MIT license covers the source code only (src/, assets/js/, assets/css/,
+assets/icons/ (self-made SVG icons),
 tests/, build scripts). The website text in content/ and any photographs are
 (c) 2026 Aidaruly Ali, all rights reserved.
