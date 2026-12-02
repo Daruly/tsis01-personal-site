@@ -82,6 +82,16 @@ function validateProfile(profile, name = 'content/profile.json') {
     }
   }
 
+  // A confirmed course must state its progress; without it the Education page would show
+  // the raw fact ID as the course status (review REQ-01, FR-06).
+  const factById = new Map((profile.facts ?? []).map((fact) => [fact.id, fact]));
+  for (const entry of profile.lists?.courses ?? []) {
+    const fact = factById.get(entry.fact);
+    if (fact?.status === 'confirmed' && !PROGRESS.has(fact.values?.progress)) {
+      errors.push(`list courses: fact ${entry.fact} is confirmed, so values.progress must be completed or inProgress`);
+    }
+  }
+
   if (!Array.isArray(profile.i18n?.sameInAllLanguages)) errors.push('i18n.sameInAllLanguages must be a list');
 
   if (errors.length) throw new ContentError(`${name} is invalid:\n  ${errors.join('\n  ')}`);

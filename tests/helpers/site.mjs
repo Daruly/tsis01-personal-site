@@ -97,6 +97,53 @@ function freePort() {
 }
 
 /**
+ * Starts `node src/serve.mjs --dir <dir>` on a free local port.
+ * Returns { baseUrl, port, stop() }; stop() ends the server process (the directory stays).
+ */
+export async function serveDir(dir) {
+  const port = await freePort();
+  const child = spawn(process.execPath, ['src/serve.mjs', '--dir', dir], {
+    cwd: PROJECT_DIR,
+    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let output = '';
+  try {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`serve.mjs did not start: ${output}`)), 10_000);
+      const onData = (chunk) => {
+        output += chunk.toString();
+        if (output.includes('Serving')) {
+          clearTimeout(timer);
+          resolve();
+        }
+      };
+      child.stdout.on('data', onData);
+      child.stderr.on('data', onData);
+      child.once('exit', (code) => {
+        clearTimeout(timer);
+        reject(new Error(`serve.mjs exited with ${code}: ${output}`));
+      });
+    });
+  } catch (error) {
+    if (child.exitCode === null) child.kill();
+    throw error;
+  }
+  child.removeAllListeners('exit');
+  return {
+    baseUrl: `http://127.0.0.1:${port}`,
+    port,
+    stop: async () => {
+      if (child.exitCode === null) {
+        const exited = new Promise((resolve) => child.once('exit', resolve));
+        child.kill();
+        await exited;
+      }
+    },
+  };
+}
+
+/**
  * Profile the build uses with an override file: each fact listed in the override
  * replaces the fields of the real fact with the same id (written independently of
  * src/content.mjs, so a merge bug in the build cannot hide itself).
@@ -137,47 +184,20 @@ export async function startSite({ profileOverride = CONTACT_FIXTURE } = {}) {
     removeDir(outDir);
     throw new Error(`node ${args.join(' ')} failed:\n${build.stdout}\n${build.stderr}`);
   }
-  const port = await freePort();
-  const child = spawn(process.execPath, ['src/serve.mjs', '--dir', outDir], {
-    cwd: PROJECT_DIR,
-    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1' },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  let output = '';
+  let server;
   try {
-    await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error(`serve.mjs did not start: ${output}`)), 10_000);
-      const onData = (chunk) => {
-        output += chunk.toString();
-        if (output.includes('Serving')) {
-          clearTimeout(timer);
-          resolve();
-        }
-      };
-      child.stdout.on('data', onData);
-      child.stderr.on('data', onData);
-      child.once('exit', (code) => {
-        clearTimeout(timer);
-        reject(new Error(`serve.mjs exited with ${code}: ${output}`));
-      });
-    });
+    server = await serveDir(outDir);
   } catch (error) {
-    if (child.exitCode === null) child.kill();
     removeDir(outDir);
     throw error;
   }
-  child.removeAllListeners('exit');
   return {
-    baseUrl: `http://127.0.0.1:${port}`,
+    baseUrl: server.baseUrl,
     deployed: false,
     profile: profileOverride ? profileWithOverride(realProfile, profileOverride) : realProfile,
     profileOverride,
     stop: async () => {
-      if (child.exitCode === null) {
-        const exited = new Promise((resolve) => child.once('exit', resolve));
-        child.kill();
-        await exited;
-      }
+      await server.stop();
       removeDir(outDir);
     },
   };

@@ -6,6 +6,32 @@ import { checkParity, findTodos, findUntranslated } from './content.mjs';
 
 const langOrder = (langs) => LANGS.filter((l) => langs.has(l)).join(', ');
 
+/** Classes that only draft builds render: fact gaps, draft markers, outlines and the banner. */
+const DRAFT_CLASSES = new Set(['fact-gap', 'draft-marker', 'draft-banner', 'unverified', 'unverified-inline']);
+
+/**
+ * Draft artefacts in one rendered page (gate rule 9, review REQ-01): every element with a
+ * draft-only class (a fact gap is listed with the C-ID or TODO it shows) and every given
+ * draft-marker label ("Unverified" and its kk and ru translations). Each artefact is listed
+ * once, in document order.
+ * @param {string} html      rendered page
+ * @param {string[]} labels  draft-marker labels to look for
+ * @returns {string[]}
+ */
+export function findDraftArtefacts(html, labels = ['Unverified']) {
+  const found = new Set();
+  // The build writes every attribute double-quoted, so a class attribute is always class="...".
+  for (const m of html.matchAll(/\sclass="([^"]*)"[^>]*>([^<]*)/g)) {
+    for (const name of m[1].split(/\s+/)) {
+      if (DRAFT_CLASSES.has(name)) found.add(name === 'fact-gap' ? `fact-gap ${m[2].trim()}` : name);
+    }
+  }
+  for (const label of labels) {
+    if (label && html.includes(label)) found.add(`text "${label}"`);
+  }
+  return [...found];
+}
+
 /** Groups { lang, key } problems so each key is listed once with its languages. */
 function byKey(list) {
   const map = new Map();
@@ -22,7 +48,7 @@ function byKey(list) {
  * @param {import('./facts.mjs').FactRegistry} input.registry  release-mode registry with fact problems
  * @param {object} input.texts      language files
  * @param {object} input.profile    profile.json
- * @param {Array}  input.pages      rendered pages: { route, title, units }
+ * @param {Array}  input.pages      rendered pages: { route, title, units, html }
  * @param {Array}  input.overBudget size problems from report.mjs
  * @returns {Array<{ type: string, text: string }>}
  */
@@ -81,6 +107,24 @@ export function collectProblems({ registry, texts, profile, pages, overBudget })
 
   // 8. Size budget (NFR-06).
   for (const text of overBudget) problems.push({ type: 'SIZE', text });
+
+  // 9. Draft artefacts in the rendered HTML, whatever produced them (review REQ-01): for
+  //    example a confirmed course without progress or a confirmed C-25 without an address
+  //    would otherwise publish a raw fact-ID marker. Pages with the same artefacts are
+  //    listed once with their languages; trilingual pages count for all three languages.
+  const labels = new Set(['Unverified', ...LANGS.map((lang) => texts[lang]?.common?.draftMarker)]);
+  const draft = new Map();
+  for (const page of pages) {
+    const artefacts = findDraftArtefacts(page.html, [...labels]);
+    if (artefacts.length === 0) continue;
+    const name = page.route.lang ? page.route.page : page.route.kind;
+    const id = `${name}|${artefacts.join(', ')}`;
+    if (!draft.has(id)) draft.set(id, { name, artefacts, langs: new Set() });
+    for (const lang of page.route.lang ? [page.route.lang] : LANGS) draft.get(id).langs.add(lang);
+  }
+  for (const d of draft.values()) {
+    problems.push({ type: 'DRAFT', text: `page: ${d.name}  langs: ${langOrder(d.langs)}  ${d.artefacts.join(', ')}` });
+  }
 
   return problems;
 }

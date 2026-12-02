@@ -611,9 +611,15 @@ textarea {
   font-weight: 700;
 }
 
-.field-error:empty,
-.form-status:empty {
+.field-error:empty {
   display: none;
+}
+
+/* The status region stays rendered while empty, so it is in the accessibility tree
+   before its text changes and screen readers announce the result (review A11Y-01). */
+.form-status:empty {
+  padding: 0;
+  border: 0;
 }
 
 .form-status {

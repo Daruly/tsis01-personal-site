@@ -46,6 +46,19 @@ export async function withPage(suite, fn, options = {}) {
   }
 }
 
+/** CDP resource types of the requests a form could cause: navigation, XHR, fetch and beacons. */
+const FORM_REQUEST_TYPES = new Set(['Document', 'XHR', 'Fetch', 'Ping']);
+
+/**
+ * Requests that "no request was sent" assertions count (review MNT-02): Document, XHR,
+ * Fetch and Ping requests, plus any request that is not a GET. Lazy subresource loads such
+ * as a late favicon or stylesheet fetch are left out, because the page, not the form, makes
+ * them. Returns "METHOD Type URL" strings for readable assertion messages.
+ */
+export function formRequests(requests) {
+  return requests.filter((r) => FORM_REQUEST_TYPES.has(r.type) || r.method !== 'GET').map((r) => `${r.method} ${r.type} ${r.url}`);
+}
+
 /** The contact form's documented testability hook (assets/js/contact.js, design 7.3). */
 export const MAILTO_EVENT = 'contact:mailto';
 

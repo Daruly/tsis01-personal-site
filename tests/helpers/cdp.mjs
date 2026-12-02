@@ -368,6 +368,29 @@ export class Page {
     return this.evaluate(() => location.href);
   }
 
+  /**
+   * The accessibility-tree node of the first element matching `selector`, as the browser
+   * exposes it to assistive technology (CDP Accessibility.getPartialAXTree):
+   * { ignored, ignoredReasons, role, live }, or null when no element matches.
+   */
+  async axNode(selector) {
+    const { result } = await this.send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(selector)})` });
+    if (!result.objectId) return null;
+    try {
+      const { nodes } = await this.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false });
+      const node = nodes[0];
+      if (!node) return null;
+      return {
+        ignored: node.ignored,
+        ignoredReasons: (node.ignoredReasons ?? []).map((r) => r.name),
+        role: node.role?.value ?? null,
+        live: node.properties?.find((p) => p.name === 'live')?.value?.value ?? null,
+      };
+    } finally {
+      await this.send('Runtime.releaseObject', { objectId: result.objectId });
+    }
+  }
+
   async cookies() {
     const { cookies } = await this.connection.send('Storage.getCookies', { browserContextId: this.browserContextId });
     return cookies;

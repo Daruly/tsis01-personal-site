@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { Page } from '../helpers/cdp.mjs';
-import { captureMailto, capturedMailto, useBrowserSuite } from '../helpers/browser-suite.mjs';
+import { captureMailto, capturedMailto, formRequests, useBrowserSuite } from '../helpers/browser-suite.mjs';
 import { ALL_PAGE_URLS } from '../helpers/site.mjs';
 
 const suite = useBrowserSuite();
@@ -45,7 +45,7 @@ describe('privacy during a full visit (AC-13, NFR-04)', () => {
     await page.click('#contact-form button[type="submit"]');
     await page.waitForFunction(() => window.__mailtoEvents?.length > 0, [], 5000);
     visit.mailto = await capturedMailto(page);
-    visit.formRequests = page.requests.slice(requestsBeforeForm).map((r) => r.url);
+    visit.formRequests = formRequests(page.requests.slice(requestsBeforeForm));
     await recordCookie('/en/contact/ after the form');
 
     visit.storage = await page.evaluate(() => ({

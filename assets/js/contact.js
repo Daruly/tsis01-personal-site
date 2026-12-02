@@ -21,7 +21,9 @@ export const TOPICS = Object.freeze(['study', 'project', 'other']);
 /** Name of the cancellable event dispatched before the mail program is opened. */
 export const MAILTO_EVENT = 'contact:mailto';
 
-const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+// No "%" in the local part: "me%2Cx%40evil.example@example.com" would decode to two
+// addresses in the mailto: URL (review SEC-03).
+const EMAIL_RE = /^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 // C0 and C1 control characters except LF (U+000A).
 const CONTROL_EXCEPT_LF = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g;
 

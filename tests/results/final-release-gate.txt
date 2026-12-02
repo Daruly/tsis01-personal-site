@@ -1,0 +1,35 @@
+
+> tsis01-personal-site@0.1.0 build:release
+> node src/build.mjs --release
+
+Release gate: 30 problems. Nothing written to dist/.
+  FACT   C-03  missing  education.university.major  page: education  langs: kk, ru, en
+  FACT   C-03  missing  home.intro  page: home  langs: kk, ru, en
+  FACT   C-05  missing  education.school  page: education  langs: kk, ru, en
+  FACT   C-24  missing  plans.career  page: plans  langs: kk, ru, en
+  FACT   C-24  missing  plans.study  page: plans  langs: kk, ru, en
+  FACT   C-25  missing  contact.email  page: contact  langs: kk, ru, en
+  FACT   C-25  missing  form  page: contact  langs: kk, ru, en
+  TODO   home.intro  langs: kk, ru, en
+  TODO   education.university.major  langs: kk, ru, en
+  TODO   education.university.year  langs: kk, ru, en
+  TODO   education.school.name  langs: kk, ru, en
+  TODO   projects.items.smartCampus.role  langs: kk, ru, en
+  TODO   projects.items.jobBoard.role  langs: kk, ru, en
+  TODO   projects.items.certManagement.role  langs: kk, ru, en
+  TODO   projects.items.analyticsPipeline.role  langs: kk, ru, en
+  TODO   activities.hobbies.items  langs: kk, ru, en
+  TODO   activities.achievements.items  langs: kk, ru, en
+  TODO   activities.extracurricular.items  langs: kk, ru, en
+  TODO   plans.study  langs: kk, ru, en
+  TODO   plans.career  langs: kk, ru, en
+  EMPTY  page: activities  lang: kk  no content block left
+  EMPTY  page: activities  lang: ru  no content block left
+  EMPTY  page: activities  lang: en  no content block left
+  CONFIG site.origin "" is not a bare https:// origin without www. and trailing slash
+  CONFIG C-25 contact address is not a valid e-mail address
+  DRAFT  page: home  langs: kk, ru, en  fact-gap C-03
+  DRAFT  page: education  langs: kk, ru, en  fact-gap C-03, fact-gap C-05
+  DRAFT  page: projects  langs: kk, ru, en  fact-gap C-20
+  DRAFT  page: plans  langs: kk, ru, en  fact-gap C-24
+  DRAFT  page: contact  langs: kk, ru, en  fact-gap C-25

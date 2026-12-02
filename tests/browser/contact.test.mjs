@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { describe, test } from 'node:test';
-import { captureMailto, capturedMailto, describeActive, useBrowserSuite, withPage } from '../helpers/browser-suite.mjs';
+import { captureMailto, capturedMailto, describeActive, formRequests, useBrowserSuite, withPage } from '../helpers/browser-suite.mjs';
 import { LANGS, contactAddress, fill, loadContent } from '../helpers/site.mjs';
 
 const suite = useBrowserSuite();
@@ -80,6 +80,14 @@ describe('contact form (AC-09, AC-10)', () => {
         await openContact(page, lang);
         const start = await page.evaluate(formState);
         assert.equal(start.noValidate, true, 'novalidate: no browser-language bubbles');
+        // A11Y-01: the live region must already be in the accessibility tree while it is
+        // still empty, otherwise screen readers may not announce the text set on submit.
+        assert.equal(start.status, '', 'the status region is empty before submit');
+        const region = await page.axNode('#cf-status');
+        assert.ok(region, 'no #cf-status element');
+        assert.equal(region.ignored, false, `#cf-status is ignored in the accessibility tree before submit (${region.ignoredReasons.join(', ')})`);
+        assert.equal(region.role, 'status', 'accessibility role of #cf-status before submit');
+        assert.equal(region.live, 'polite', 'live setting of #cf-status before submit');
         const requestsBefore = page.requests.length;
 
         await page.click('#contact-form button[type="submit"]');
@@ -104,7 +112,7 @@ describe('contact form (AC-09, AC-10)', () => {
         await delay(300);
         assert.equal(seen.href, start.href, 'the page did not navigate');
         assert.deepEqual(await capturedMailto(page), { events: [], bypassed: [] }, 'no mailto: was composed or opened');
-        assert.deepEqual(page.requests.slice(requestsBefore).map((r) => r.url), [], 'no request was sent');
+        assert.deepEqual(formRequests(page.requests.slice(requestsBefore)), [], 'no request was sent');
       });
     });
 
@@ -137,7 +145,7 @@ describe('contact form (AC-09, AC-10)', () => {
         assert.equal(fields[0].value, fill(form.mail.subject, { topic: form.topic.options.project, name }));
         assert.equal(fields[1].value, `${message.replace(/\n/g, '\r\n')}\r\n\r\n${fill(form.mail.signature, { name })}`);
         assert.equal(await page.evaluate(() => location.href), hrefBefore, 'the page itself did not navigate');
-        assert.deepEqual(page.requests.slice(requestsBefore).map((r) => r.url), [], 'no request to the web server');
+        assert.deepEqual(formRequests(page.requests.slice(requestsBefore)), [], 'no request to the web server');
 
         const ADDRESS = address();
         assert.ok(

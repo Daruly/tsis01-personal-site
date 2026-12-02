@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
-import { captureMailto, capturedMailto, useBrowserSuite, withPage } from '../helpers/browser-suite.mjs';
+import { captureMailto, capturedMailto, formRequests, useBrowserSuite, withPage } from '../helpers/browser-suite.mjs';
 import { LANGS, contactAddress, loadContent } from '../helpers/site.mjs';
 
 const suite = useBrowserSuite({ profileOverride: null });
@@ -73,7 +73,7 @@ test(
         assert.deepEqual(seen.errors, ['', '', ''], `${lang}: the input itself was valid`);
         assert.deepEqual(await capturedMailto(page), { events: [], bypassed: [] }, `${lang}: no mailto: URL was composed or opened`);
         assert.equal(seen.href, hrefBefore, `${lang}: the page did not navigate`);
-        assert.deepEqual(page.requests.slice(requestsBefore).map((r) => r.url), [], `${lang}: no request was sent`);
+        assert.deepEqual(formRequests(page.requests.slice(requestsBefore)), [], `${lang}: no request was sent`);
       });
     }
   },

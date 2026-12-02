@@ -85,12 +85,12 @@ assets/ -----------------+            +--> release mode with problems: exit 1, p
 
 | Step | What happens | Requirement |
 |------|--------------|-------------|
-| 1 Load | Read the four JSON files with `node:fs`; parse; schema check of `profile.json` (unique IDs, status enum, URL and e-mail formats). | FR-15 |
+| 1 Load | Read the four JSON files with `node:fs`; parse; schema check of `profile.json` (unique IDs, status enum, URL and e-mail formats; a confirmed course in `lists.courses` must have `progress`). | FR-15 |
 | 2 Parity | Compare the key trees of kk, ru, en: same keys, same array lengths, no empty strings, same `{placeholders}`. | NFR-09, AC-20 |
 | 3 Render | For each of the 23 routes call the page template with a context (`lang`, `t`, `block`, `fact`, `list`, `url`). Pages are rendered in memory; every fact use is logged with page and language. | FR-14, FR-15 |
 | 4 Policy | Draft: non-confirmed facts are marked (section 3.5). Release: the gate collects every problem (section 3.5). | FR-15, FR-16 |
 | 5 Assets | Copy `assets/css`, `assets/js`, favicon files; inline the icon SVGs into HTML; add `?v=<8 hex of sha256>` to CSS and JS URLs for cache busting. | NFR-06 |
-| 6 Server files | Write `.htaccess` (root and one per language folder), `robots.txt` and `sitemap.xml` (B-29, Could). | FR-13, NFR-05 |
+| 6 Server files | Write `.htaccess` (root and one per language folder). `robots.txt` and `sitemap.xml` (B-29, Could) are optional and not implemented: the site is small and they are not required. | FR-13, NFR-05 |
 | 7 Report | Print bytes per page (HTML, CSS, JS, images) and requests; over budget = warning in draft, failure in release. | NFR-06, B-14 |
 | 8 Write | Draft: always write `dist/`. Release: write `dist/` only when the gate passes; otherwise delete `dist/` so no stale output can be uploaded. | AC-18, AC-19 |
 
@@ -134,7 +134,7 @@ Requests per page: HTML + `site.css` + 2 or 3 scripts + favicon = at most 6 (NFR
 | `src/pages/plans.mjs` | Plans. |
 | `src/pages/contact.mjs` | Contact details, form markup (hidden until JS), privacy statement. |
 | `src/pages/not-found.mjs` | Per-language and trilingual 404 pages. |
-| `src/server-files.mjs` | `.htaccess` files, `robots.txt`, `sitemap.xml`. |
+| `src/server-files.mjs` | `.htaccess` files (`robots.txt` and `sitemap.xml` are optional and not implemented). |
 | `src/report.mjs` | Size budget report. |
 
 `assets/` (shipped to visitors):
@@ -181,7 +181,7 @@ tsis01-personal-site/
 │   └── ai-evidence/
 ├── submission/                git-ignored
 └── dist/                      git-ignored build output:
-    ├── .htaccess  index.html  404.html  robots.txt  sitemap.xml
+    ├── .htaccess  index.html  404.html   (no robots.txt or sitemap.xml: optional, not implemented)
     ├── assets/css/  assets/js/  assets/icons/favicon.svg  favicon.png
     └── kk/ ru/ en/            each: .htaccess  index.html  404.html
                                education/ projects/ activities/ plans/ contact/ (index.html)
@@ -390,6 +390,7 @@ Release gate problems (all collected, then exit code 1, `dist/` removed; AC-18, 
 6. `site.origin` is not a bare `https://` origin; the contact address (C-25) is not a valid address.
 7. Two pages share a `<title>`.
 8. A page exceeds the NFR-06 budget.
+9. A rendered page contains a draft artefact: an element with class `fact-gap`, `draft-marker`, `unverified`, `unverified-inline` or `draft-banner`, or the `common.draftMarker` label ("Unverified" or its kk/ru text), listed with page and languages.
 
 Example output:
 

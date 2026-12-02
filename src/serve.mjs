@@ -4,7 +4,7 @@
 // per-language 404 documents, directory redirects, no listing, hidden .ht* files,
 // security headers.
 
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, realpathSync, statSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -57,36 +57,67 @@ function notFound(req, res, urlPath) {
   return sendText(req, res, 404, 'Not Found');
 }
 
+/**
+ * Normalises the request path once, before anything else looks at it (review SEC-01,
+ * SEC-02). Every later step (the .ht* deny rule, the file lookup and the trailing-slash
+ * redirect) uses only the returned path.
+ * - The path is cut from the raw request target, so "//host/x" is never parsed as a host.
+ * - Encoded slashes and backslashes (%2F, %5C) are refused with 404, like Apache with its
+ *   default AllowEncodedSlashes Off.
+ * - The path is percent-decoded exactly once. NUL is a bad request; a backslash is refused
+ *   with 404, so it can never act as a separator in the file lookup on Windows.
+ * - Duplicate slashes are collapsed and dot segments resolved, so the result starts with
+ *   exactly one "/" and a redirect built from it cannot point to another host.
+ * @returns {{ path: string, search: string } | { status: 400 | 404 }}
+ */
+function normaliseRequest(target) {
+  const raw = String(target ?? '');
+  const end = raw.search(/[?#]/);
+  const rawPath = end === -1 ? raw : raw.slice(0, end);
+  if (!rawPath.startsWith('/')) return { status: 400 };
+  if (/%(2f|5c)/i.test(rawPath)) return { status: 404 };
+
+  let decoded;
+  try {
+    decoded = decodeURIComponent(rawPath);
+  } catch {
+    return { status: 400 };
+  }
+  if (decoded.includes('\0')) return { status: 400 };
+  if (decoded.includes('\\')) return { status: 404 };
+
+  const search = end !== -1 && raw[end] === '?' ? raw.slice(end).split('#')[0] : '';
+  return { path: path.posix.normalize(decoded.replace(/\/{2,}/g, '/')), search };
+}
+
+/** Apache denies .ht* files by default; segments are compared case-insensitively. */
+const isHidden = (urlPath) => urlPath.split('/').some((segment) => segment.toLowerCase().startsWith('.ht'));
+
 function handle(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return sendText(req, res, 405, 'Method Not Allowed', { Allow: 'GET, HEAD' });
   }
 
-  let urlPath;
-  try {
-    urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-  } catch {
-    return sendText(req, res, 400, 'Bad Request');
-  }
-  if (urlPath.includes('\0')) return sendText(req, res, 400, 'Bad Request');
+  const request = normaliseRequest(req.url);
+  if (request.status === 400) return sendText(req, res, 400, 'Bad Request');
+  if (request.status === 404) return notFound(req, res, '/');
+  const urlPath = request.path;
 
-  const normalised = path.posix.normalize(urlPath);
-  const full = path.join(SITE_DIR, normalised);
+  const full = path.join(SITE_DIR, urlPath);
   if (full !== SITE_DIR && !full.startsWith(SITE_DIR + path.sep)) return notFound(req, res, '/');
 
-  // Apache denies .ht* files by default.
-  if (normalised.split('/').some((segment) => segment.startsWith('.ht'))) {
-    return sendText(req, res, 403, 'Forbidden');
-  }
+  if (isHidden(urlPath)) return sendText(req, res, 403, 'Forbidden');
 
-  if (!existsSync(full)) return notFound(req, res, normalised);
+  if (!existsSync(full)) return notFound(req, res, urlPath);
+  // Windows 8.3 short names (e.g. HTACCE~1) reach a .ht* file without its dot; check the real name too.
+  const real = path.relative(realpathSync.native(SITE_DIR), realpathSync.native(full)).split(path.sep).join('/');
+  if (isHidden(real)) return sendText(req, res, 403, 'Forbidden');
   const stat = statSync(full);
 
   if (stat.isDirectory()) {
     // mod_dir: a directory without a trailing slash is redirected.
     if (!urlPath.endsWith('/')) {
-      const query = new URL(req.url, 'http://localhost').search;
-      return sendText(req, res, 301, 'Moved Permanently', { Location: `${urlPath}/${query}` });
+      return sendText(req, res, 301, 'Moved Permanently', { Location: `${encodeURI(urlPath)}/${request.search}` });
     }
     const index = path.join(full, 'index.html');
     if (existsSync(index)) return sendFile(req, res, 200, index);

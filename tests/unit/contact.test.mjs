@@ -178,7 +178,17 @@ describe('buildMailto() (AC-10, NFR-05)', () => {
   });
 
   test('AC-10 NFR-05: the recipient must be one plain address', () => {
-    for (const to of ['a@example.com,evil@example.com', 'a@example.com?cc=evil@example.com', 'a@example.com\r\nBcc: e@x.y', 'not an address', 'javascript:alert(1)']) {
+    const hostile = [
+      'a@example.com,evil@example.com',
+      'a@example.com?cc=evil@example.com',
+      'a@example.com\r\nBcc: e@x.y',
+      'not an address',
+      'javascript:alert(1)',
+      // An encoded comma and @ decode to a second recipient in the mail program (review SEC-03).
+      'me%2Cattacker%40evil.example@example.com',
+    ];
+    for (const to of hostile) {
+      assert.equal(isRecipient(to), false, JSON.stringify(to));
       assert.throws(
         () => buildMailto({ to, subjectTemplate: '{name}', signatureTemplate: '{name}', topicLabel: '', name: 'n', message: 'm' }),
         /recipient/i,

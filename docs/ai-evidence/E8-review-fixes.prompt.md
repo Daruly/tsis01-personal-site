@@ -1,0 +1,17 @@
+You are implementing the accepted and corrected findings of a code review on a student's three-language static personal website (KBTU Software Engineering, TSIS #01). Work only inside C:\DDisk\Programming\Codes\tsis01-personal-site. Do not run git and do not install packages.
+
+Read first: docs/ai-review-log.md (the review findings and the author's decisions - implement exactly these decisions, nothing else), docs/ai-evidence/E7-review.response.md (the reviewer's details with file:line), AGENTS.md, then the relevant code and tests.
+
+Implement:
+1. REQ-01 (accepted): the release gate must reject any draft artefact in release HTML (elements with class `fact-gap` or `draft-marker`, the draft banner, or the text "Unverified"), naming page and language; profile validation must require `progress` for every confirmed fact used in the courses list.
+2. A11Y-01 (accepted): keep the form status live region (`#cf-status`, role=status) rendered while empty (use `:empty` only to remove padding/border, not `display:none`); extend the browser test so it asserts, via the CDP accessibility tree, that the region is not ignored before submit.
+3. MNT-01 (accepted): add a release-gate test fixture in which every fact is confirmed with neutral test values and every TODO is resolved, built in a temporary copy under .tmp/, that must exit 0 and produce pages without any draft artefact; plus one failing case for each gate rule you can trigger (missing fact, TODO text, empty value, draft artefact in HTML, unconfirmed course progress). The real content/ must not change.
+4. MNT-02 (accepted): in the browser tests that assert "no request is sent", count only requests of type Document, XHR, Fetch or Ping and any non-GET request, so a late favicon or stylesheet fetch cannot make them flaky.
+5. SEC-03 (accepted): `isRecipient` must not accept `%` in the local part; add the case `me%2Cattacker%40evil.example@example.com` to the unit tests.
+6. SEC-01 + SEC-02 (corrected - follow the author's correction, not the reviewer's two patches): in src/serve.mjs normalise the request path once at the start (decode once, reject backslashes and encoded slashes, collapse duplicate slashes, compare `.ht*` segments case-insensitively) and use that single normalised path for the deny rule, the file lookup and the trailing-slash redirect; add unit tests that start the server on a free port and check that `/%2Fevil.example%2F..%2Fen` does not redirect off-site, and that `/.HTACCESS` and `/en%5c.htaccess` are not served.
+7. REQ-03 (accepted in part): add a unit test for NFR-07 that fails if any file in src/ contains Cyrillic letters or a human-language sentence outside code comments (a reasonable heuristic is fine, document it); in docs/design.md mark robots.txt and sitemap.xml as optional and not implemented.
+Do not implement REQ-02 (rejected).
+
+Then run `npm test`, `npm run test:browser` with BROWSER=edge and with BROWSER=chrome, and `npm run build:release` (it must still fail on the real missing facts), and save raw outputs to tests/results/final-unit.txt, tests/results/final-browser-edge.txt, tests/results/final-browser-chrome.txt and tests/results/final-release-gate.txt. All tests must pass without weakening existing assertions. Finally run `npm run build` so dist/ is a fresh draft build.
+
+Reply (under 300 words): per finding the change (files) and the test that proves it, the final pass counts per run, and the first lines of the release-gate output.

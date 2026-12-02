@@ -1,0 +1,16 @@
+{
+  "description": "Test-only release fixture (review MNT-01). tests/helpers/release-fixture.mjs applies it to a temporary copy of the project under .tmp/, never to content/: every fact in profile.json becomes confirmed, the values below are merged into the facts, site.origin is set, and every TODO marker in kk.json, ru.json and en.json is replaced by the neutral text of that language. All values are neutral test values: reserved .test domains, no biography facts.",
+  "site": {
+    "origin": "https://site.example.test"
+  },
+  "values": {
+    "C-06": { "progress": "completed" },
+    "C-07": { "progress": "completed" },
+    "C-25": { "email": "contact@example.test" }
+  },
+  "todoReplacement": {
+    "kk": "Тест мәні",
+    "ru": "Тестовое значение",
+    "en": "Test value"
+  }
+}
