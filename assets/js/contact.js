@@ -1,7 +1,9 @@
 // Contact form (FR-10, FR-11, design 7.3).
 // Pure functions validate(), isRecipient() and buildMailto() are exported for unit tests
-// in Node. In a browser the module reveals the form, shows localized errors and opens a
-// mailto: URL. Nothing is sent to the web server; text is set with textContent only.
+// in Node. The build (src/) imports TOPICS, LIMITS, isRecipient() and fillTemplate() from
+// here, so the server-rendered form, the release gate and the browser share one
+// implementation. In a browser the module reveals the form, shows localized errors and
+// opens a mailto: URL. Nothing is sent to the web server; text is set with textContent only.
 //
 // Testability hook (design 7.3): right before navigating, the form dispatches a
 // cancellable, bubbling CustomEvent named MAILTO_EVENT ("contact:mailto") whose
@@ -24,7 +26,7 @@ const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const CONTROL_EXCEPT_LF = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g;
 
 /** Unicode code points, so Kazakh and Russian letters count as one character each. */
-export function length(value) {
+function length(value) {
   return [...value].length;
 }
 
@@ -34,7 +36,7 @@ function wellFormed(value) {
 }
 
 /** Name: collapse whitespace, remove control characters, trim. */
-export function normaliseName(value) {
+function normaliseName(value) {
   return wellFormed(value)
     .replace(/\s+/g, ' ')
     .replace(CONTROL_EXCEPT_LF, '')
@@ -42,7 +44,7 @@ export function normaliseName(value) {
 }
 
 /** Message: unify line breaks to LF, tabs to spaces, remove other control characters, trim. */
-export function normaliseMessage(value) {
+function normaliseMessage(value) {
   return wellFormed(value)
     .replace(/\r\n?/g, '\n')
     .replace(/\t/g, ' ')

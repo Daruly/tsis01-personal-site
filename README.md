@@ -55,6 +55,7 @@ docs/           requirements, backlog, privacy and ethics, design, diagrams, wir
 | `axe-core` | MPL-2.0 | Automated accessibility checks in the browser tests |
 | `html-validate` | MIT | HTML validation of all generated pages |
 | `mermaid` | MIT | Rendering the UML and sitemap diagrams for the report |
+| `marked` | MIT | Markdown to HTML for the submission PDFs (`tools/build-pdfs.mjs`) |
 
 Reused components at runtime: none. Fonts are the system fonts, and the icons in `assets/icons/` are self-made.
 

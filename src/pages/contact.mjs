@@ -1,9 +1,10 @@
 // Contact: address and GitHub (FR-11), mailto form (FR-10, design 7.3), privacy statement (FR-12).
 
+// Topics and length limits come from the script that validates the form, so the markup
+// and the validation cannot drift apart.
+import { LIMITS, TOPICS } from '../../assets/js/contact.js';
 import { classes, displayUrl, externalLink, icon, ledger } from '../components.mjs';
 import { html } from '../html.mjs';
-
-const TOPICS = ['study', 'project', 'other'];
 
 /**
  * Form markup; hidden until assets/js/contact.js reveals it. Messages travel in data-*.
@@ -30,7 +31,7 @@ function contactForm(ctx, email) {
 <div class="field">
 <label for="cf-name">${ctx.t('form.name.label')}</label>
 <p class="hint" id="cf-name-hint">${ctx.t('form.name.hint')}</p>
-<input id="cf-name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="cf-name-hint cf-name-error">
+<input id="cf-name" name="name" type="text" autocomplete="name" maxlength="${LIMITS.name.max}" required aria-describedby="cf-name-hint cf-name-error">
 <p class="field-error" id="cf-name-error"></p>
 </div>
 <fieldset class="field" aria-describedby="cf-topic-error">
@@ -41,7 +42,7 @@ ${topics}
 <div class="field">
 <label for="cf-message">${ctx.t('form.message.label')}</label>
 <p class="hint" id="cf-message-hint">${ctx.t('form.message.hint')}</p>
-<textarea id="cf-message" name="message" rows="8" maxlength="1000" required aria-describedby="cf-message-hint cf-message-error"></textarea>
+<textarea id="cf-message" name="message" rows="8" maxlength="${LIMITS.message.max}" required aria-describedby="cf-message-hint cf-message-error"></textarea>
 <p class="field-error" id="cf-message-error"></p>
 </div>
 <div class="form-actions">

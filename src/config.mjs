@@ -2,6 +2,7 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pageUrl } from './html.mjs';
 
 export const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT_DIR = path.join(ROOT_DIR, 'content');
@@ -21,12 +22,6 @@ export const PAGES = [
   { id: 'contact', slug: 'contact' },
 ];
 
-/** Pages that must show at least one fact-backed block in a release build (gate rule 5). */
-export const CONTENT_PAGES = new Set(PAGES.map((p) => p.id));
-
-/** localStorage key and the request paths that the scripts rely on. */
-export const STORAGE_KEY = 'preferredLang';
-
 /**
  * Every generated page. `file` is relative to dist/, `path` is the public URL
  * (404 pages are served at any unknown path, so their `path` is the document itself).
@@ -38,9 +33,8 @@ export function routes() {
   ];
   for (const lang of LANGS) {
     for (const page of PAGES) {
-      const file = page.slug ? `${lang}/${page.slug}/index.html` : `${lang}/index.html`;
-      const urlPath = page.slug ? `/${lang}/${page.slug}/` : `/${lang}/`;
-      list.push({ kind: 'page', page: page.id, slug: page.slug, lang, file, path: urlPath });
+      const urlPath = pageUrl(lang, page.slug);
+      list.push({ kind: 'page', page: page.id, slug: page.slug, lang, file: `${urlPath.slice(1)}index.html`, path: urlPath });
     }
     list.push({ kind: 'notFound', page: 'notFound', lang, file: `${lang}/404.html`, path: `/${lang}/404.html` });
   }

@@ -138,7 +138,9 @@ function parseOptions(argv) {
   return { release: values.release, outDir: resolveOutDir(values.out), profileOverride };
 }
 
-const shown = (dir) => `${path.relative(ROOT_DIR, dir).split(path.sep).join('/')}/`;
+/** Project-relative path with forward slashes, for messages. */
+const relPath = (file) => path.relative(ROOT_DIR, file).split(path.sep).join('/');
+const shown = (dir) => `${relPath(dir)}/`;
 
 function writeDist(outDir, pages, assets) {
   rmSync(outDir, { recursive: true, force: true });
@@ -182,7 +184,7 @@ function main({ release, outDir, profileOverride }) {
 
   const { profile, texts } = loadContent({ profileOverride });
   if (profileOverride) {
-    console.log(`Profile override (test build): ${path.relative(ROOT_DIR, profileOverride).split(path.sep).join('/')}`);
+    console.log(`Profile override (test build): ${relPath(profileOverride)}`);
   }
   const assets = prepareAssets();
   const registry = new FactRegistry(profile, mode);

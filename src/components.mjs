@@ -61,7 +61,7 @@ export function statusBadge(ctx, progress, factId) {
 }
 
 /** Language switcher (design 5.2). `hrefFor(lang)` gives the target of each link. */
-export function languageSwitcher(ctx, languages, hrefFor) {
+function languageSwitcher(ctx, languages, hrefFor) {
   const items = languages.map(
     ({ code, endonym }) =>
       html`<li><a href="${hrefFor(code)}" hreflang="${code}" lang="${code}" data-lang="${code}"${code === ctx.lang ? raw(' aria-current="true"') : ''}>${endonym}</a></li>`,

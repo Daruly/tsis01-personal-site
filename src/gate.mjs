@@ -1,7 +1,8 @@
 // Release gate (FR-16, design 3.5): collects every problem, then the build decides.
 
-import { CONTENT_PAGES, LANGS } from './config.mjs';
-import { checkParity, findTodos, findUntranslated, isEmail } from './content.mjs';
+import { isRecipient } from '../assets/js/contact.js';
+import { LANGS } from './config.mjs';
+import { checkParity, findTodos, findUntranslated } from './content.mjs';
 
 const langOrder = (langs) => LANGS.filter((l) => langs.has(l)).join(', ');
 
@@ -51,9 +52,9 @@ export function collectProblems({ registry, texts, profile, pages, overBudget })
     problems.push({ type: 'SAME', text: `${p.key}  same as en  langs: ${langOrder(p.langs)}` });
   }
 
-  // 5. A content page with no fact-backed block in <main> besides the h1.
+  // 5. A content page (any of the six main pages) with no fact-backed block in <main> besides the h1.
   for (const page of pages) {
-    if (page.route.kind === 'page' && CONTENT_PAGES.has(page.route.page) && page.units === 0) {
+    if (page.route.kind === 'page' && page.units === 0) {
       problems.push({ type: 'EMPTY', text: `page: ${page.route.page}  lang: ${page.route.lang}  no content block left` });
     }
   }
@@ -64,7 +65,7 @@ export function collectProblems({ registry, texts, profile, pages, overBudget })
     problems.push({ type: 'CONFIG', text: `site.origin "${origin}" is not a bare https:// origin without www. and trailing slash` });
   }
   const contact = profile.facts.find((f) => f.id === 'C-25');
-  if (!contact || !isEmail(contact.values?.email)) {
+  if (!contact || !isRecipient(contact.values?.email)) {
     problems.push({ type: 'CONFIG', text: 'C-25 contact address is not a valid e-mail address' });
   }
 

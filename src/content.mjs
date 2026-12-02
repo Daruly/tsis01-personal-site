@@ -2,12 +2,14 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+// One address check for the build and the contact form, so the release gate accepts
+// exactly the addresses the form can write to.
+import { isRecipient } from '../assets/js/contact.js';
 import { CONTENT_DIR, LANGS } from './config.mjs';
 
 const STATUSES = new Set(['confirmed', 'draft', 'missing']);
 const PROGRESS = new Set(['completed', 'inProgress']);
 const URL_KEYS = new Set(['repo', 'demo', 'github', 'linkedin', 'telegram', 'url']);
-const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const PLACEHOLDER_RE = /\{([a-zA-Z]+)\}/g;
 
 export class ContentError extends Error {}
@@ -21,7 +23,7 @@ function readJson(file) {
   }
 }
 
-export function isHttpsUrl(value) {
+function isHttpsUrl(value) {
   if (typeof value !== 'string') return false;
   try {
     return new URL(value).protocol === 'https:';
@@ -30,12 +32,8 @@ export function isHttpsUrl(value) {
   }
 }
 
-export function isEmail(value) {
-  return typeof value === 'string' && EMAIL_RE.test(value);
-}
-
 /** Schema check of profile.json (design 2.1 step 1). Throws with every structural error. */
-export function validateProfile(profile, name = 'content/profile.json') {
+function validateProfile(profile, name = 'content/profile.json') {
   const errors = [];
   if (profile.schemaVersion !== 1) errors.push('schemaVersion must be 1');
   const site = profile.site ?? {};
@@ -61,7 +59,7 @@ export function validateProfile(profile, name = 'content/profile.json') {
     for (const [key, value] of Object.entries(fact.values ?? {})) {
       if (value === null) continue;
       if (URL_KEYS.has(key) && !isHttpsUrl(value)) errors.push(`fact ${fact.id}: ${key} must be an https URL`);
-      if (key === 'email' && !isEmail(value)) errors.push(`fact ${fact.id}: email is not a plain address`);
+      if (key === 'email' && !isRecipient(value)) errors.push(`fact ${fact.id}: email is not a plain address`);
       if (key === 'progress' && !PROGRESS.has(value)) errors.push(`fact ${fact.id}: progress must be completed or inProgress`);
       if (key === 'tech' && (!Array.isArray(value) || value.some((t) => typeof t !== 'string' || !t))) {
         errors.push(`fact ${fact.id}: tech must be a list of names`);
@@ -90,7 +88,7 @@ export function validateProfile(profile, name = 'content/profile.json') {
 }
 
 /** Flattens a content tree into { 'a.b.c': value } with arrays kept as leaves. */
-export function flatten(tree, prefix = '', out = {}) {
+function flatten(tree, prefix = '', out = {}) {
   for (const [key, value] of Object.entries(tree)) {
     const full = prefix ? `${prefix}.${key}` : key;
     if (value !== null && typeof value === 'object' && !Array.isArray(value)) flatten(value, full, out);
@@ -173,7 +171,7 @@ export function findUntranslated(texts, allowlist) {
  * else still comes from content/profile.json. The result is validated like the real file.
  * Returns a new object; the real profile is not modified and nothing is written to disk.
  */
-export function applyProfileOverride(profile, override, source = 'profile override') {
+function applyProfileOverride(profile, override, source = 'profile override') {
   const errors = [];
   if (override === null || typeof override !== 'object' || Array.isArray(override)) {
     throw new ContentError(`${source}: must be a JSON object`);
@@ -232,11 +230,4 @@ export function lookup(texts, lang, key) {
     node = node[part];
   }
   return node;
-}
-
-/** Replaces {placeholders} that appear in `params`; others stay for run-time use. */
-export function fill(template, params = {}) {
-  return String(template).replace(PLACEHOLDER_RE, (match, name) =>
-    Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match,
-  );
 }

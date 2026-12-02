@@ -78,7 +78,13 @@ function toPdf(markdown, outName, title) {
 }
 
 async function report() {
-  const md = expand(read('docs/report/01_Report.md'))
+  // {{KEY}} placeholders come from docs/report/values.json; a missing value stops the build.
+  const values = JSON.parse(read('docs/report/values.json'))
+  let md = expand(read('docs/report/01_Report.md'))
+  md = md.replace(/\{\{([A-Z_]+)\}\}/g, (m, key) => {
+    if (!(key in values)) throw new Error(`report placeholder ${m} has no value in docs/report/values.json`)
+    return values[key]
+  })
   return toPdf(md, '01_Report.pdf', 'TSIS #01 Report - Aidaruly Ali')
 }
 

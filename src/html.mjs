@@ -8,7 +8,7 @@ export function escapeHtml(value) {
 }
 
 /** A string that is already safe HTML. Only build it through `html` or `raw`. */
-export class SafeHtml {
+class SafeHtml {
   constructor(value) {
     this.value = value;
   }
@@ -40,11 +40,6 @@ export function html(strings, ...values) {
     out += render(values[i]) + strings[i + 1];
   }
   return new SafeHtml(out);
-}
-
-/** Joins safe fragments with a separator. */
-export function join(parts, separator = '') {
-  return raw(parts.filter(Boolean).map(render).join(separator));
 }
 
 /** Root-absolute URL for a language page; `slug` is '' for the home page. */

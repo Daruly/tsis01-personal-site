@@ -1,0 +1,112 @@
+
+> tsis01-personal-site@0.1.0 test:browser
+> node --test --test-reporter=spec --test-concurrency=1 --test-timeout=180000 "tests/browser/*.test.mjs"
+
+# browser: Chrome/158.0.8127.37 (headless), site: http://127.0.0.1:62436 (local draft build in .tmp/, profile override tests/fixtures/profile-override.contact.json)
+▶ accessibility with axe-core (NFR-03)
+  ✔ NFR-03: axe-core finds no serious or critical violation and no "region" violation on the kk pages (light scheme) (1784.8848ms)
+  ✔ NFR-03: axe-core finds no serious or critical violation and no "region" violation on the ru pages (light scheme) (1360.319ms)
+  ✔ NFR-03: axe-core finds no serious or critical violation and no "region" violation on the en pages (light scheme) (1067.6804ms)
+  ✔ NFR-03: axe-core finds no serious or critical violation and no "region" violation on the trilingual root pages (light scheme) (439.5343ms)
+  ✔ NFR-03: axe-core finds no serious or critical violation and no "region" violation on the kk pages (dark scheme) (1049.9157ms)
+  ✔ NFR-03: axe-core finds no serious or critical violation and no "region" violation on the ru pages (dark scheme) (1070.9958ms)
+  ✔ NFR-03: axe-core finds no serious or critical violation and no "region" violation on the en pages (dark scheme) (1011.8634ms)
+  ✔ NFR-03: axe-core finds no serious or critical violation and no "region" violation on the trilingual root pages (dark scheme) (425.6325ms)
+  ✔ NFR-03 AC-09: axe-core finds no serious or critical violation and no "region" violation on the contact form showing errors (kk, ru, en) (704.5232ms)
+✔ accessibility with axe-core (NFR-03) (9422.8162ms)
+# browser: Chrome/158.0.8127.37 (headless), site: http://127.0.0.1:62484 (local draft build in .tmp/, real content only)
+✔ AC-10 AC-11 FR-15: the real draft build (C-25 "missing") shows the address-not-configured state in kk, ru and en and opens no mailto: URL (3330.1969ms)
+# browser: Chrome/158.0.8127.37 (headless), site: http://127.0.0.1:62546 (local draft build in .tmp/, profile override tests/fixtures/profile-override.contact.json)
+▶ contact form (AC-09, AC-10)
+  ✖ AC-09 NFR-09: on /kk/contact/ empty and too short input shows localized, linked errors and does not navigate (1805.0647ms)
+  ✔ AC-10 NFR-05: on /kk/contact/ valid input opens a mailto: URL addressed only to the contact address (C-25) (749.5204ms)
+  ✔ AC-09 NFR-09: on /ru/contact/ empty and too short input shows localized, linked errors and does not navigate (654.2912ms)
+  ✔ AC-10 NFR-05: on /ru/contact/ valid input opens a mailto: URL addressed only to the contact address (C-25) (559.1309ms)
+  ✔ AC-09 NFR-09: on /en/contact/ empty and too short input shows localized, linked errors and does not navigate (540.5431ms)
+  ✔ AC-10 NFR-05: on /en/contact/ valid input opens a mailto: URL addressed only to the contact address (C-25) (530.5576ms)
+✖ contact form (AC-09, AC-10) (5238.1379ms)
+▶ without JavaScript (AC-11)
+  ✔ AC-11 FR-11: on /kk/contact/ without JavaScript the address is shown as text and mailto: link next to GitHub (216.4951ms)
+  ✔ AC-11 FR-11: on /ru/contact/ without JavaScript the address is shown as text and mailto: link next to GitHub (210.7954ms)
+  ✔ AC-11 FR-11: on /en/contact/ without JavaScript the address is shown as text and mailto: link next to GitHub (194.8554ms)
+✔ without JavaScript (AC-11) (622.5372ms)
+# browser: Chrome/158.0.8127.37 (headless), site: http://127.0.0.1:62579 (local draft build in .tmp/, profile override tests/fixtures/profile-override.contact.json)
+▶ keyboard (AC-16)
+  ✔ AC-16: on every page the first Tab focuses a visible skip link, and Enter moves focus to main (1774.9062ms)
+  ✔ AC-16 NFR-03: Tab reaches the switcher and the six navigation links in order with a visible focus indicator (408.0239ms)
+✔ keyboard (AC-16) (2771.2243ms)
+▶ mobile menu at 360 px (AC-17)
+  ✔ AC-17 FR-04: on /kk/ the menu button toggles aria-expanded and shows six links of at least 24x24 px (405.2948ms)
+  ✔ AC-17 FR-04: on /ru/projects/ the menu button toggles aria-expanded and shows six links of at least 24x24 px (430.3907ms)
+  ✔ AC-17 FR-04: on /en/contact/ the menu button toggles aria-expanded and shows six links of at least 24x24 px (397.4828ms)
+  ✔ FR-04 NFR-08: without JavaScript at 360 px the six links stay visible and the menu button stays hidden (267.881ms)
+✔ mobile menu at 360 px (AC-17) (1501.4755ms)
+# browser: Chrome/158.0.8127.37 (headless), site: http://127.0.0.1:62610 (local draft build in .tmp/, profile override tests/fixtures/profile-override.contact.json)
+▶ language choice (AC-01, AC-02, AC-03)
+  ✔ AC-01 FR-01: without a stored choice / shows the chooser, and "Қазақша" opens /kk/ in Kazakh (480.8073ms)
+  ✔ AC-02 FR-02: on /ru/projects/ the switcher link "English" opens /en/projects/ marked as current (574.9565ms)
+  ✔ AC-03 FR-03: a remembered language forwards / to its home page; an invalid value is removed and the chooser shown (313.7927ms)
+  ✔ AC-03 FR-03 NFR-04: opening language URLs directly stores nothing (318.2417ms)
+✔ language choice (AC-01, AC-02, AC-03) (2101.2568ms)
+▶ privacy link (AC-12)
+  ✔ AC-12 FR-12: the footer privacy link opens the statement in kk from every kk page (1738.0578ms)
+  ✔ AC-12 FR-12: the footer privacy link opens the statement in ru from every ru page (1769.3197ms)
+  ✔ AC-12 FR-12: the footer privacy link opens the statement in en from every en page (1696.9688ms)
+  ✔ AC-12 FR-12: the root pages offer a privacy link per language that opens the statement in that language (1737.9872ms)
+✔ privacy link (AC-12) (6942.8755ms)
+▶ 404 pages (AC-14, AC-15)
+  ✔ AC-14 FR-13: /kk/no-such-page/ returns 404 with the kk 404 page, home link, navigation and switcher (228.9861ms)
+  ✔ AC-14 FR-13: /ru/no-such-page/ returns 404 with the ru 404 page, home link, navigation and switcher (229.6702ms)
+  ✔ AC-14 FR-13: /en/no-such-page/ returns 404 with the en 404 page, home link, navigation and switcher (217.0788ms)
+  ✔ AC-15 FR-13: /no-such-page returns 404 with links to /kk/, /ru/ and /en/, each labelled in its own language (245.3431ms)
+✔ 404 pages (AC-14, AC-15) (921.4893ms)
+# browser: Chrome/158.0.8127.37 (headless), site: http://127.0.0.1:62662 (local draft build in .tmp/, profile override tests/fixtures/profile-override.contact.json)
+▶ responsive layout (NFR-01)
+  ✔ NFR-01: no horizontal scrolling at 320 px on all 23 pages (3317.7417ms)
+  ✔ NFR-01: no horizontal scrolling at 375 px on all 23 pages (1048.0194ms)
+  ✔ NFR-01: no horizontal scrolling at 768 px on all 23 pages (1066.0276ms)
+  ✔ NFR-01: no horizontal scrolling at 1280 px on all 23 pages (1115.9051ms)
+  ✔ NFR-01: no horizontal scrolling at 1920 px on all 23 pages (1082.9781ms)
+✔ responsive layout (NFR-01) (8130.4148ms)
+# browser: Chrome/158.0.8127.37 (headless), site: http://127.0.0.1:62698 (local draft build in .tmp/, profile override tests/fixtures/profile-override.contact.json)
+▶ privacy during a full visit (AC-13, NFR-04)
+  ✔ AC-13 NFR-04: no page or script sets a cookie (1.3986ms)
+  ✔ AC-13 NFR-04 CON-04: every request goes to the site itself (no other origin) (0.5925ms)
+  ✔ AC-13 NFR-04 FR-03: localStorage holds at most one key, preferredLang, with kk, ru or en; sessionStorage is empty (0.263ms)
+  ✔ AC-10 AC-13: the contact form composed a mailto: URL and sent nothing to the server (0.2276ms)
+✔ privacy during a full visit (AC-13, NFR-04) (2329.4742ms)
+ℹ tests 46
+ℹ suites 10
+ℹ pass 45
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51952.6003
+
+✖ failing tests:
+
+test at tests\browser\contact.test.mjs:78:5
+✖ AC-09 NFR-09: on /kk/contact/ empty and too short input shows localized, linked errors and does not navigate (1805.0647ms)
+  AssertionError [ERR_ASSERTION]: no request was sent
+  + actual - expected
+  
+  + [
+  +   'http://127.0.0.1:62546/assets/icons/favicon.svg'
+  + ]
+  - []
+  
+      at file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:107:16
+      at async withPage (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/helpers/browser-suite.mjs:43:12)
+      at async TestContext.<anonymous> (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:79:7)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1619:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'http://127.0.0.1:62546/assets/icons/favicon.svg' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

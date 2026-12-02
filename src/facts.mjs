@@ -1,8 +1,9 @@
 // Fact registry: resolves which facts a text key depends on, applies the draft/release
 // policy (design 3.5) and logs every fact use with page and language.
 
+import { fillTemplate } from '../assets/js/contact.js';
+import { lookup } from './content.mjs';
 import { escapeHtml, html, raw } from './html.mjs';
-import { fill, lookup } from './content.mjs';
 
 const TODO_RE = /TODO(?:\s+(C-\d{2}))?/g;
 
@@ -88,7 +89,7 @@ export function createPageContext({ registry, texts, lang, page, params }) {
   function rawText(key, extra) {
     const value = lookup(texts, lang, key);
     if (typeof value !== 'string') throw new Error(`Key "${key}" in ${lang} is not a string`);
-    return fill(value, { ...params, ...extra });
+    return fillTemplate(value, { ...params, ...extra });
   }
 
   /** Logs the facts behind `key`; returns those that are not confirmed and not already marked. */
@@ -154,7 +155,7 @@ export function createPageContext({ registry, texts, lang, page, params }) {
       const open = track(key);
       const value = lookup(texts, lang, key);
       if (!Array.isArray(value)) throw new Error(`Key "${key}" in ${lang} is not a list`);
-      return value.map((item) => inline(open, withGaps(fill(item, params))));
+      return value.map((item) => inline(open, withGaps(fillTemplate(item, params))));
     },
 
     /**
