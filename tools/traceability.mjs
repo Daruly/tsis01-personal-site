@@ -38,6 +38,16 @@ const nfrs = [...req.matchAll(/^\| (NFR-\d{2}) \| ([^|]+) \|/gm)].map((m) => ({ 
 
 // Criteria that can only be fully verified on the deployed site.
 const deployOnly = new Set(['AC-14', 'AC-15', 'AC-21'])
+// Criteria verified by a planned manual check instead of an automated test, and how.
+const manual = {
+  'AC-04': 'MANUAL at release: content check after the student confirms C-01..C-03 (release gate blocks unconfirmed facts)',
+  'AC-05': 'MANUAL at release: project entries need confirmed roles C-16..C-20',
+  'AC-06': 'MANUAL at release: needs confirmed C-03, C-05, course progress',
+  'AC-07': 'MANUAL at release: needs C-21..C-23 from the student',
+  'AC-08': 'MANUAL at release: needs C-24 from the student',
+  'AC-21': 'MANUAL on the deployed site (HTTP to HTTPS redirect, certificate)',
+  'NFR-02': 'MANUAL: user test UT-1..UT-7 (docs/user-testing.md)',
+}
 
 function row({ id, text }) {
   const cells = runs.map((r) => {
@@ -47,8 +57,8 @@ function row({ id, text }) {
     return pass === hits.length ? `${pass}/${hits.length} pass` : `**${pass}/${hits.length} pass**`
   })
   const all = runs.flatMap((r) => r.results.filter((t) => t.ids.has(id)))
-  let status = !all.length ? 'NOT AUTOMATED' : all.every((t) => t.ok) ? 'PASS' : 'FAIL'
-  if (deployOnly.has(id) && status !== 'FAIL') status += ' (local); deployed check pending'
+  let status = !all.length ? (manual[id] ?? 'NOT AUTOMATED') : all.every((t) => t.ok) ? 'PASS' : 'FAIL'
+  if (deployOnly.has(id) && all.length && status !== 'FAIL') status += ' (local); deployed check pending'
   const short = text.length > 110 ? `${text.slice(0, 107)}...` : text
   return `| ${id} | ${short.replace(/\|/g, '\\|')} | ${cells.join(' | ')} | ${status} |`
 }

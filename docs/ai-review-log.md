@@ -32,4 +32,17 @@
 
 ## Implementation and evidence
 
-{{REVIEW_FIX_EVIDENCE}}
+The decisions were implemented in AI exchange **E8** (prompt and response in `docs/ai-evidence/E8-*`). Commit: `f79fd64`.
+
+| ID | Change | Proof |
+|----|--------|-------|
+| REQ-01 | Gate rule 9 rejects `fact-gap`/`draft-marker`, the draft banner and "Unverified" in release HTML; confirmed courses must have `progress` | `tests/unit/release-gate-rules.test.mjs`; with rule 9 disabled, 3 cases fail |
+| A11Y-01 | Status region stays rendered (`:empty` only removes padding/border) | Browser contact test asserts via the CDP accessibility tree that `#cf-status` is not ignored; with the old CSS it fails (`notRendered`) in kk, ru and en |
+| MNT-01 | Fixture `tests/fixtures/release-all-confirmed.json` (neutral test values, applied only to `.tmp/` copies): the release build **passes**; plus one failing case per gate rule | 11 new gate tests |
+| MNT-02 | "No request sent" counts only document/XHR/fetch/ping and non-GET requests | `formRequests()` in `tests/helpers/browser-suite.mjs`; final Chrome runs stable |
+| SEC-03 | `isRecipient` rejects `%` | new case in `tests/unit/contact.test.mjs` |
+| SEC-01 + SEC-02 (corrected) | `normaliseRequest()` in `src/serve.mjs`: one normalised path for deny rule, lookup and redirect; encoded slashes/backslashes get 404 | `tests/unit/serve.test.mjs`; the old handler fails all 4 cases |
+| SEC-02 follow-up (author) | The real (long) file name is also checked, so the Windows 8.3 alias `/HTACCE~1` cannot serve `.htaccess` | new test; it fails when the check is removed |
+| REQ-03 | NFR-07 unit test (`tests/unit/src-text.test.mjs`); `robots.txt`/`sitemap.xml` marked optional in `docs/design.md` | test catches injected violations |
+
+Final runs after the fixes: see Part 6 ("Test runs").

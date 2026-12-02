@@ -1,0 +1,12 @@
+{
+  "PUBLIC_URL": "not deployed yet (needs the student's InfinityFree account)",
+  "FINAL_COMMIT": "release candidate: site code `f79fd64`, tests `3721df9` (the uploaded commit is tagged v1.0.0 at launch)",
+  "REPORT_DATE": "2026-12-03 (release-candidate version)",
+  "LAUNCH_STATUS": "pending: the student's content, InfinityFree account and upload",
+  "TRANSLATION_REVIEW": "not yet done; pending the student",
+  "RELEASE_TAG": "not tagged yet (v1.0.0 at launch)",
+  "LAUNCH_DATE": "not launched yet",
+  "UPLOAD_METHOD": "pending (Online File Manager recommended)",
+  "LAUNCH_EVIDENCE": "**Pending.** The site is not deployed yet. The release gate blocks publication until the student supplies and confirms his biography facts, and deployment needs his own InfinityFree account. After deployment, this section will contain:\n\n- the deployed-site test run (`BASE_URL=https://<subdomain> npm run test:browser`);\n- screenshots of every language on desktop and mobile, taken from the public URL (`node tools/screenshots.mjs docs/report/img launch`);\n- the HTTP-to-HTTPS redirect check and the 404 checks;\n- the response headers seen in DevTools.",
+  "REFLECTION_NOTE": "*Draft written at the release-candidate stage, to be revised by the student after launch.*"
+}

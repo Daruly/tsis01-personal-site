@@ -34,10 +34,11 @@ The assignment PDF ("Lesson #14 - Software Engineering - TSIS #01") had been sha
 
 | ID | Phase | Output (commit) |
 |----|-------|-----------------|
-| E1 | Planning: requirements, backlog, privacy, content inventory | `26b1215` |
-| E2 | Design: sitemap, architecture, content model, UML, wireframes, decisions | `f66f1df` |
-| E3 | Implementation: first usable version of the site | `5dde1c9` |
-| E4 | Testing: unit and browser suites, first test run | `4a62dbb` |
-| E5 | Debugging: contact-form defects from E4 | see evaluation |
-| E6 | Refactoring and clean-up | see evaluation |
-| E7 | Agentic code review against requirements, security, accessibility, maintainability | see evaluation |
+| E1 | Planning: requirements, backlog, privacy, content inventory | `586c029` |
+| E2 | Design: sitemap, architecture, content model, UML, wireframes, decisions | `5387cef` |
+| E3 | Implementation: first usable version of the site | `1e26111` |
+| E4 | Testing: unit and browser suites, first test run | `e4095ba` |
+| E5 | Debugging: contact-form defects from E4 | `728e917` |
+| E6 | Refactoring and clean-up | `fc858a0` |
+| E7 | Agentic code review against requirements, security, accessibility, maintainability | `c2b8003` (review log) |
+| E8 | Implementing the review decisions (6 accepted, 1 corrected) | `f79fd64` |
