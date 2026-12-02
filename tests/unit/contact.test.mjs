@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { LIMITS, TOPICS, buildMailto, messageFor, validate } from '../../assets/js/contact.js';
+import { LIMITS, MAILTO_EVENT, TOPICS, buildMailto, isRecipient, messageFor, validate } from '../../assets/js/contact.js';
 import { LANGS, loadContent } from '../helpers/site.mjs';
 
 const { texts } = loadContent();
@@ -146,6 +146,35 @@ describe('buildMailto() (AC-10, NFR-05)', () => {
   test('AC-10: $ patterns in input stay literal in the subject', () => {
     const url = buildMailto({ to: TO, subjectTemplate: '{topic}: {name}', signatureTemplate: '{name}', topicLabel: "$' $`", name: '$& $1 $$', message: 'message text' });
     assert.equal(parseMailto(url).fields[0].value, "$' $`: $& $1 $$");
+  });
+
+  test('AC-10: without a configured address (empty or missing C-25) no mailto: URL is composed', () => {
+    for (const to of ['', '   ', undefined, null, 'C-25', '@example.com', 'student@']) {
+      assert.equal(isRecipient(to), false, JSON.stringify(to));
+      assert.throws(
+        () => buildMailto({ to, subjectTemplate: '{name}', signatureTemplate: '{name}', topicLabel: '', name: 'n', message: 'm' }),
+        /recipient/i,
+        JSON.stringify(to),
+      );
+    }
+    assert.equal(isRecipient(TO), true);
+    assert.equal(isRecipient('contact@example.test'), true, 'the reserved test address of the browser fixture');
+  });
+
+  test('AC-10 NFR-09: the "address not configured" message exists in kk, ru and en and differs from the "opened" message', () => {
+    for (const lang of LANGS) {
+      const status = texts[lang].form.status;
+      assert.equal(typeof status.notConfigured, 'string', `${lang} form.status.notConfigured`);
+      assert.ok(status.notConfigured.trim().length > 0, `${lang} form.status.notConfigured is empty`);
+      assert.doesNotMatch(status.notConfigured, /[{}]|TODO/, `${lang}: no placeholder or TODO`);
+      assert.notEqual(status.notConfigured, status.opened, lang);
+    }
+    assert.notEqual(texts.kk.form.status.notConfigured, texts.en.form.status.notConfigured);
+    assert.notEqual(texts.ru.form.status.notConfigured, texts.en.form.status.notConfigured);
+  });
+
+  test('AC-10: the testability hook keeps its documented event name (design 7.3)', () => {
+    assert.equal(MAILTO_EVENT, 'contact:mailto');
   });
 
   test('AC-10 NFR-05: the recipient must be one plain address', () => {

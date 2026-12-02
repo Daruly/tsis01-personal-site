@@ -132,6 +132,20 @@ describe('build output (FR-14, FR-15)', () => {
     }
   });
 
+  test('NFR-03 FR-15: the draft banner is one named region landmark before the header and main (axe-core "region")', () => {
+    for (const page of pages) {
+      const banners = page.tags.filter((t) => /\bdraft-banner\b/.test(t.attrs.class ?? ''));
+      assert.equal(banners.length, 1, `${page.file}: ${banners.length} draft banners`);
+      const [banner] = banners;
+      assert.equal(banner.name, 'section', `${page.file}: banner is <${banner.name}>, not a landmark`);
+      const label = banner.attrs['aria-label'] ?? '';
+      const expected = page.lang ? texts[page.lang].common.draftBannerLabel : LANGS.map((l) => texts[l].common.draftBannerLabel).join(' / ');
+      assert.equal(label, expected, `${page.file}: accessible name of the banner region`);
+      const firstLandmark = page.tags.find((t) => t.name === 'header' || t.name === 'main');
+      assert.ok(banner.index < firstLandmark.index, `${page.file}: banner is not at the top`);
+    }
+  });
+
   test('AC-16: a skip link to #main is the first focusable element and <main id="main"> exists once', () => {
     for (const page of pages) {
       const bodyAt = page.tags.findIndex((t) => t.name === 'body');

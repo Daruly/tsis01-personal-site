@@ -96,6 +96,8 @@ assets/ -----------------+            +--> release mode with problems: exit 1, p
 
 The build is deterministic: no timestamps, stable file order, the "last updated" date comes from `profile.json` (`site.lastUpdated`). Building the release tag again reproduces the uploaded files byte for byte (NFR-10).
 
+Test builds (draft mode only): `--out <dir>` writes to a directory inside `.tmp/` instead of `dist/` (any other path is refused, because the output directory is deleted first); `--profile-override <file>` merges the facts of a fixture file over `content/profile.json` in memory (each listed fact replaces the fields of the fact with the same id; nothing is written back). The browser tests build with `tests/fixtures/profile-override.contact.json`, which confirms C-25 with the reserved test address `contact@example.test`, so they check the contact mechanism apart from whether the student has supplied his real address. `--release` refuses `--profile-override` (exit 1, no output), so a test value can never reach a release build.
+
 `package.json` scripts: `build` = `node src/build.mjs`; `build:release` = `node src/build.mjs --release`; `test` = `node --test tests/unit/`; `test:browser` = `node --test tests/browser/`; `serve` = `node scripts/serve.mjs`.
 
 ### 2.2 Runtime
@@ -116,7 +118,7 @@ Requests per page: HTML + `site.css` + 2 or 3 scripts + favicon = at most 6 (NFR
 
 | Module | Responsibility |
 |--------|----------------|
-| `src/build.mjs` | CLI entry: reads `--release`, runs steps 1-8, sets the exit code. |
+| `src/build.mjs` | CLI entry: reads `--release` and the test-build options `--out` and `--profile-override` (section 2.1), runs steps 1-8, sets the exit code. |
 | `src/config.mjs` | Languages, page types, slugs and the 23-route table. |
 | `src/content.mjs` | Loads and validates the JSON files; key parity; `t(lang, key)` that throws on a missing key. |
 | `src/facts.mjs` | Fact registry from `profile.json`; resolves the facts behind a key; applies the draft/release policy; logs usage. |
@@ -143,7 +145,7 @@ Requests per page: HTML + `site.css` + 2 or 3 scripts + favicon = at most 6 (NFR
 | `assets/js/boot.js` | Classic script in `head`: sets `class="js"` on `<html>` so the collapsed menu is styled before first paint (no layout shift); on `DOMContentLoaded` reveals and wires the menu button (`aria-expanded`, Escape to close). Class and button live in one file, so the navigation can never be collapsed without a working button. |
 | `assets/js/root.js` | Classic script in the root page `head`: reads the stored language and forwards (section 5.4). |
 | `assets/js/site.js` | Module: stores the language on a language-link click. |
-| `assets/js/contact.js` | Module: exports pure `validate()` and `buildMailto()` (unit-tested in Node); in a browser also reveals the form, shows errors and status, opens the `mailto:` URL. |
+| `assets/js/contact.js` | Module: exports pure `validate()`, `isRecipient()` and `buildMailto()` (unit-tested in Node); in a browser also reveals the form, shows errors and status, dispatches the `contact:mailto` hook event and opens the `mailto:` URL (section 7.3). |
 | `assets/icons/menu.svg`, `close.svg`, `external.svg`, `mail.svg` | Self-made icons, inlined into HTML by the build with `aria-hidden="true"`. |
 | `assets/icons/favicon.svg`, `favicon.png` | Monogram favicon from the confirmed Latin name (C-01); PNG fallback made once by hand from the SVG. |
 
@@ -255,7 +257,7 @@ All three files have exactly this tree; values are strings or arrays of strings.
 {
   "site": { "name": "…" },
   "common": {
-    "skipLink": "…", "opensExternal": "…", "draftMarker": "…",
+    "skipLink": "…", "opensExternal": "…", "draftMarker": "…", "draftBanner": "…", "draftBannerLabel": "…",
     "status": { "completed": "…", "inProgress": "…" }
   },
   "nav": {
@@ -281,7 +283,7 @@ All three files have exactly this tree; values are strings or arrays of strings.
     "topic": { "label": "…", "options": { "study": "…", "project": "…", "other": "…" } },
     "message": { "label": "…", "hint": "…" },
     "validation": { "required": "…", "tooShort": "… {min} …", "tooLong": "… {max} …", "fixErrors": "…" },
-    "status": { "opened": "…", "noClient": "…" },
+    "status": { "opened": "…", "notConfigured": "…", "noClient": "…" },
     "mail": { "subject": "{topic}: {name}", "signature": "{name}" },
     "copy": { "button": "…", "done": "…" }
   },
@@ -333,6 +335,7 @@ Keys of an optional block that is omitted (for example `contact.linkedin`) may b
 | `education.courses.pp2.*` | `education.courses.items.pp2.*` | same pattern as `projects.items` |
 | `projects.other.items[]` | `projects.other.items.<key>` | each entry is tied to a fact (C-09 to C-12) through `lists.otherExperience` |
 | - (new) | `home.focusHeading`, `education.university.heading`, `education.school.heading`, `privacy.hostPolicy` | visible headings in the ledger layout; link text to the host's privacy policy |
+| - (new, iteration 1b) | `form.status.notConfigured`, `common.draftBannerLabel` | message when no contact address is configured (section 7.3); accessible name of the draft banner region (section 4.1) |
 
 ### 3.3 Example: Education page
 
@@ -376,7 +379,7 @@ The Education template asks for keys and list entries; it never mentions a fact 
 | `draft` | rendered with a visible marker "`common.draftMarker` C-xx" and a dashed outline | gate problem | omitted, no heading left behind (FR-08) |
 | `missing` | the C-ID is shown instead of the text, with the marker; never invented text (AC-19) | gate problem | omitted |
 
-Draft builds also show a banner with `common.draftMarker` at the top of every page, so a draft `dist/` uploaded by mistake is obvious.
+Draft builds also show a banner (`common.draftBanner`) at the top of every page, so a draft `dist/` uploaded by mistake is obvious. The banner is a `section` named by `common.draftBannerLabel` (on trilingual pages the three labels joined with ` / `), so it is a region landmark and all content stays inside landmarks (axe-core `region`). Release builds render nothing in its place.
 
 Release gate problems (all collected, then exit code 1, `dist/` removed; AC-18, AC-20):
 1. A required block uses a fact that is not `confirmed` (listed as fact, status, key, page, languages).
@@ -403,7 +406,7 @@ Release gate: 2 problems. Nothing written to dist/.
 ```
 body
 ├── a.skip-link -> #main                      common.skipLink, first focusable element
-├── p.draft-banner                            draft builds only
+├── section.draft-banner [aria-label]         draft builds only; region landmark (common.draftBannerLabel)
 ├── header.site-header                        static, not sticky (focus never hidden, 2.4.11)
 │   ├── nav.lang-switcher [aria-label]        switcher.label; 3 links (section 5.2)
 │   └── div.bar
@@ -594,11 +597,13 @@ Per-language files `dist/kk/.htaccess`, `dist/ru/.htaccess`, `dist/en/.htaccess`
 - Messages reach the script through `data-` attributes rendered at build time from `form.validation.*` and `form.status.*`; the script fetches nothing.
 - On submit with errors: no navigation; each invalid field gets `aria-invalid="true"` and an error text (set with `textContent`) referenced by `aria-describedby`; the status region shows `form.validation.fixErrors`; focus moves to the first invalid field. After the first submit, fields re-validate on input.
 - On valid submit, `buildMailto()`:
-  1. Recipient: the C-25 address from `data-to`, validated at build time and inserted unencoded.
+  1. Recipient: the C-25 address from `data-to`, validated at build time and inserted unencoded. `buildMailto()` throws unless it is exactly one plain address; an empty value is never accepted.
   2. Subject: `form.mail.subject` with `{topic}` (the selected option's label) and `{name}` replaced by `split/join`, so `$` sequences in input stay literal, then `encodeURIComponent`.
   3. Body: message + CRLF CRLF + `form.mail.signature`, then `encodeURIComponent`.
   4. URL: `mailto:` + address + `?subject=` + subject + `&body=` + body. `encodeURIComponent` encodes `& = ? # %` and line breaks, so input such as `&cc=x@example.com` stays inside the body and cannot add recipients or headers.
-  5. `location.href = url`. No `fetch`, no form submission, no request to the web server.
+  5. Testability hook: the form dispatches a bubbling, cancellable `CustomEvent` named `contact:mailto` (exported as `MAILTO_EVENT`) with `detail.url`. Nothing on the site listens to it, so visitors see no difference. A test reads the URL and calls `preventDefault()`, which stops only the navigation; the status message stays as for a visitor.
+  6. Unless the event was cancelled: `location.href = url`. No `fetch`, no form submission, no request to the web server.
+- No contact address configured (`data-to` empty; possible only in draft builds, because the release gate requires C-25): on a valid submit the status region shows `form.status.notConfigured`; no `mailto:` URL is composed, no event is dispatched and nothing navigates.
 - After opening, the status region shows `form.status.opened`, which repeats the visible address for the case that no mail program opened (FR-11). `form.status.noClient` is the text next to the always-visible address.
 - Length risk (R-04): a percent-encoded Kazakh or Russian letter takes 6 characters, so 1000 letters become about 6000 URL characters. The R-04 test with two mail programs decides whether the 1000-character limit holds.
 

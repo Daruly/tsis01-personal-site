@@ -5,7 +5,11 @@ import { html } from '../html.mjs';
 
 const TOPICS = ['study', 'project', 'other'];
 
-/** Form markup; hidden until assets/js/contact.js reveals it. Messages travel in data-*. */
+/**
+ * Form markup; hidden until assets/js/contact.js reveals it. Messages travel in data-*.
+ * data-to is empty when C-25 has no address; the script then shows notConfigured
+ * instead of opening the mail program.
+ */
 function contactForm(ctx, email) {
   const topics = TOPICS.map(
     (value) => html`<div class="choice">
@@ -21,7 +25,8 @@ function contactForm(ctx, email) {
  data-msg-too-short="${ctx.plain('form.validation.tooShort')}"
  data-msg-too-long="${ctx.plain('form.validation.tooLong')}"
  data-msg-fix-errors="${ctx.plain('form.validation.fixErrors')}"
- data-msg-opened="${ctx.plain('form.status.opened', { email: email ?? 'C-25' })}">
+ data-msg-opened="${ctx.plain('form.status.opened', { email: email ?? 'C-25' })}"
+ data-msg-not-configured="${ctx.plain('form.status.notConfigured')}">
 <div class="field">
 <label for="cf-name">${ctx.t('form.name.label')}</label>
 <p class="hint" id="cf-name-hint">${ctx.t('form.name.hint')}</p>

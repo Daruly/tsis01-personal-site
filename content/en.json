@@ -7,6 +7,7 @@
     "opensExternal": "(external website)",
     "draftMarker": "Unverified",
     "draftBanner": "Draft build. Blocks marked “Unverified” use facts that are not confirmed yet. Do not publish this version.",
+    "draftBannerLabel": "Draft build notice",
     "status": {
       "completed": "Completed",
       "inProgress": "In progress"
@@ -102,6 +103,7 @@
     },
     "status": {
       "opened": "Your mail program should now show the message. If nothing opened, write to {email} directly.",
+      "notConfigured": "The contact address has not been added yet, so your mail program was not opened.",
       "noClient": "No mail program? Copy the address and write from your usual mailbox."
     },
     "mail": {

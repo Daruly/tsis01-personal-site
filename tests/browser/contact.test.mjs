@@ -1,17 +1,21 @@
 // Contact form in a real browser (AC-09, AC-10, AC-11; FR-10, FR-11, NFR-05, NFR-09).
-// The mailto: navigation is captured and cancelled with the Navigation API, so no mail
-// program is opened and nothing leaves the browser.
+// The local site is a draft build with the contact fixture (C-25 = contact@example.test),
+// so these tests check the contact mechanism, not whether the student has supplied his
+// real address (that state is checked in contact-real-draft.test.mjs). The mailto: URL is
+// read from the form's cancellable `contact:mailto` event, so no mail program is opened
+// and nothing leaves the browser.
 
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { describe, test } from 'node:test';
-import { describeActive, trapExternalNavigation, trappedNavigations, useBrowserSuite, withPage } from '../helpers/browser-suite.mjs';
+import { captureMailto, capturedMailto, describeActive, useBrowserSuite, withPage } from '../helpers/browser-suite.mjs';
 import { LANGS, contactAddress, fill, loadContent } from '../helpers/site.mjs';
 
 const suite = useBrowserSuite();
-const { texts, profile } = loadContent();
-const ADDRESS = contactAddress(profile);
-const c25 = profile.facts.find((f) => f.id === 'C-25');
+const { texts } = loadContent();
+/** C-25 of the profile the site under test was built from (fixture locally, real with BASE_URL). */
+const c25 = () => suite.profile.facts.find((f) => f.id === 'C-25');
+const address = () => contactAddress(suite.profile);
 
 const formState = () => {
   const q = (s) => document.querySelector(s);
@@ -40,7 +44,7 @@ const formState = () => {
 async function openContact(page, lang) {
   await page.goto(suite.url(`/${lang}/contact/`));
   await page.waitForFunction(() => document.getElementById('contact-form')?.hidden === false);
-  await trapExternalNavigation(page);
+  await captureMailto(page);
 }
 
 async function fillForm(page, { name, topic, message }) {
@@ -99,7 +103,7 @@ describe('contact form (AC-09, AC-10)', () => {
 
         await delay(300);
         assert.equal(seen.href, start.href, 'the page did not navigate');
-        assert.deepEqual(await trappedNavigations(page), [], 'no mailto: was opened');
+        assert.deepEqual(await capturedMailto(page), { events: [], bypassed: [] }, 'no mailto: was composed or opened');
         assert.deepEqual(page.requests.slice(requestsBefore).map((r) => r.url), [], 'no request was sent');
       });
     });
@@ -116,11 +120,15 @@ describe('contact form (AC-09, AC-10)', () => {
         const hrefBefore = await page.evaluate(() => location.href);
 
         await page.click('#contact-form button[type="submit"]');
-        const navigations = await page.waitForFunction(() => (window.__trappedNavigations?.length ? window.__trappedNavigations : null), [], 5000);
+        await page.waitForFunction(() => window.__mailtoEvents?.length > 0, [], 5000);
         await delay(300);
 
-        assert.equal(navigations.length, 1, JSON.stringify(navigations));
-        const url = navigations[0].url;
+        const { events, bypassed } = await capturedMailto(page);
+        assert.equal(events.length, 1, JSON.stringify(events));
+        assert.equal(events[0].cancelable, true, 'the hook event is cancellable');
+        assert.equal(events[0].target, 'contact-form', 'the hook event is dispatched on the form');
+        assert.deepEqual(bypassed, [], 'no navigation bypassed the hook');
+        const url = events[0].url;
         assert.match(url, /^mailto:/, url);
         assert.doesNotMatch(url, /[\s#]/, 'no raw whitespace or fragment');
         const { recipient, fields } = parseMailto(url);
@@ -131,9 +139,10 @@ describe('contact form (AC-09, AC-10)', () => {
         assert.equal(await page.evaluate(() => location.href), hrefBefore, 'the page itself did not navigate');
         assert.deepEqual(page.requests.slice(requestsBefore).map((r) => r.url), [], 'no request to the web server');
 
+        const ADDRESS = address();
         assert.ok(
           ADDRESS,
-          `C-25 is "${c25?.status}" with no address in content/profile.json, so the form has no recipient: ${url.slice(0, 60)}...`,
+          `C-25 is "${c25()?.status}" with no address in the profile of the site under test, so the form has no recipient: ${url.slice(0, 60)}...`,
         );
         assert.equal(recipient, ADDRESS, `recipient of ${url.slice(0, 80)}`);
         assert.equal(await page.evaluate(() => document.getElementById('cf-status').textContent), fill(form.status.opened, { email: ADDRESS }));
@@ -166,8 +175,9 @@ describe('without JavaScript (AC-11)', () => {
           assert.equal(seen.scriptsRan, false, 'JavaScript was disabled');
           assert.equal(seen.formShown, false, 'the form needs JavaScript and stays hidden');
           assert.ok(seen.github, 'GitHub profile link visible');
-          assert.ok(seen.mailHref, `no mailto: link in the contact details; shown values: ${JSON.stringify(seen.values)} (C-25 is "${c25?.status}")`);
-          assert.ok(ADDRESS, `C-25 is "${c25?.status}" in content/profile.json`);
+          const ADDRESS = address();
+          assert.ok(seen.mailHref, `no mailto: link in the contact details; shown values: ${JSON.stringify(seen.values)} (C-25 is "${c25()?.status}")`);
+          assert.ok(ADDRESS, `C-25 is "${c25()?.status}" in the profile of the site under test`);
           assert.equal(seen.mailHref, `mailto:${ADDRESS}`);
           assert.equal(seen.mailText, ADDRESS);
           assert.ok(seen.mailShown, 'address link visible');

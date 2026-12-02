@@ -1,15 +1,21 @@
 // Development-only static server for dist/ on http://localhost:8080 (PORT overrides).
-// Mimics the Apache behaviour from the generated .htaccess files: per-language 404
-// documents, directory redirects, no listing, hidden .ht* files, security headers.
+// `--dir <path>` serves another build output instead (the browser tests serve test
+// builds from .tmp/). Mimics the Apache behaviour from the generated .htaccess files:
+// per-language 404 documents, directory redirects, no listing, hidden .ht* files,
+// security headers.
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import { DIST_DIR, LANGS } from './config.mjs';
 import { SECURITY_HEADERS, cacheControlFor } from './server-files.mjs';
 
 const PORT = Number(process.env.PORT) || 8080;
 const HOST = process.env.HOST || '127.0.0.1';
+const { values: args } = parseArgs({ options: { dir: { type: 'string' } }, strict: true });
+const SITE_DIR = args.dir ? path.resolve(args.dir) : DIST_DIR;
+const SHOWN = args.dir ?? 'dist/';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -46,7 +52,7 @@ function sendText(req, res, status, text, extra = {}) {
 /** ErrorDocument 404 per language folder, root 404 elsewhere. */
 function notFound(req, res, urlPath) {
   const first = urlPath.split('/')[1];
-  const doc = LANGS.includes(first) ? path.join(DIST_DIR, first, '404.html') : path.join(DIST_DIR, '404.html');
+  const doc = LANGS.includes(first) ? path.join(SITE_DIR, first, '404.html') : path.join(SITE_DIR, '404.html');
   if (existsSync(doc)) return sendFile(req, res, 404, doc);
   return sendText(req, res, 404, 'Not Found');
 }
@@ -65,8 +71,8 @@ function handle(req, res) {
   if (urlPath.includes('\0')) return sendText(req, res, 400, 'Bad Request');
 
   const normalised = path.posix.normalize(urlPath);
-  const full = path.join(DIST_DIR, normalised);
-  if (full !== DIST_DIR && !full.startsWith(DIST_DIR + path.sep)) return notFound(req, res, '/');
+  const full = path.join(SITE_DIR, normalised);
+  if (full !== SITE_DIR && !full.startsWith(SITE_DIR + path.sep)) return notFound(req, res, '/');
 
   // Apache denies .ht* files by default.
   if (normalised.split('/').some((segment) => segment.startsWith('.ht'))) {
@@ -90,12 +96,12 @@ function handle(req, res) {
   return sendFile(req, res, 200, full);
 }
 
-if (!existsSync(DIST_DIR)) {
-  console.error('dist/ does not exist. Run `npm run build` first.');
+if (!existsSync(SITE_DIR)) {
+  console.error(`${SHOWN} does not exist. Run \`npm run build\` first.`);
   process.exit(1);
 }
 
 const server = http.createServer(handle);
 server.listen(PORT, HOST, () => {
-  console.log(`Serving dist/ at http://localhost:${PORT}/ (Ctrl+C to stop)`);
+  console.log(`Serving ${SHOWN} at http://localhost:${PORT}/ (Ctrl+C to stop)`);
 });

@@ -3,10 +3,11 @@
 // independent of src/config.mjs, so a routing bug in the build cannot hide itself.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { CONTENT_DIR, PROJECT_DIR } from './paths.mjs';
+import { CONTACT_FIXTURE, CONTENT_DIR, PROJECT_DIR, TMP_DIR } from './paths.mjs';
+import { removeDir } from './project.mjs';
 
 export const LANGS = ['kk', 'ru', 'en'];
 export const ENDONYMS = { kk: 'Қазақша', ru: 'Русский', en: 'English' };
@@ -96,51 +97,88 @@ function freePort() {
 }
 
 /**
- * Site under test. With BASE_URL set, that URL is tested (deployed site); otherwise
- * dist/ is rebuilt with `npm run build` (draft) unless SKIP_BUILD=1, and
- * `node src/serve.mjs` serves it on a free local port.
+ * Profile the build uses with an override file: each fact listed in the override
+ * replaces the fields of the real fact with the same id (written independently of
+ * src/content.mjs, so a merge bug in the build cannot hide itself).
  */
-export async function startSite() {
+export function profileWithOverride(profile, overrideFile) {
+  const override = readJson(overrideFile);
+  const byId = new Map(override.facts.map((fact) => [fact.id, fact]));
+  return { ...profile, facts: profile.facts.map((fact) => (byId.has(fact.id) ? { ...fact, ...byId.get(fact.id) } : fact)) };
+}
+
+/**
+ * Site under test.
+ * - With BASE_URL set, that URL is tested (deployed site); expectations use the real profile.
+ * - Otherwise a draft build is written to a fresh directory under .tmp/ (the real dist/ is
+ *   not touched) and `node src/serve.mjs --dir` serves it on a free local port. By default
+ *   the build uses the contact fixture (C-25 = contact@example.test), so the contact
+ *   mechanism is tested apart from whether the student has supplied his real address;
+ *   `profileOverride: null` builds from the real content only.
+ * Returns { baseUrl, deployed, profile, profileOverride, stop() }; `profile` is the profile
+ * the site was built from, for expectations.
+ */
+export async function startSite({ profileOverride = CONTACT_FIXTURE } = {}) {
+  const realProfile = loadContent().profile;
   if (process.env.BASE_URL) {
-    return { baseUrl: process.env.BASE_URL.replace(/\/+$/, ''), deployed: true, stop: async () => {} };
+    return {
+      baseUrl: process.env.BASE_URL.replace(/\/+$/, ''),
+      deployed: true,
+      profile: realProfile,
+      profileOverride: null,
+      stop: async () => {},
+    };
   }
-  if (process.env.SKIP_BUILD !== '1') {
-    const build = spawnSync(process.execPath, ['src/build.mjs'], { cwd: PROJECT_DIR, encoding: 'utf8' });
-    if (build.status !== 0) throw new Error(`npm run build failed:\n${build.stdout}\n${build.stderr}`);
+  mkdirSync(TMP_DIR, { recursive: true });
+  const outDir = mkdtempSync(path.join(TMP_DIR, profileOverride ? 'site-fixture-' : 'site-real-'));
+  const args = ['src/build.mjs', '--out', outDir, ...(profileOverride ? ['--profile-override', profileOverride] : [])];
+  const build = spawnSync(process.execPath, args, { cwd: PROJECT_DIR, encoding: 'utf8' });
+  if (build.status !== 0) {
+    removeDir(outDir);
+    throw new Error(`node ${args.join(' ')} failed:\n${build.stdout}\n${build.stderr}`);
   }
   const port = await freePort();
-  const child = spawn(process.execPath, ['src/serve.mjs'], {
+  const child = spawn(process.execPath, ['src/serve.mjs', '--dir', outDir], {
     cwd: PROJECT_DIR,
     env: { ...process.env, PORT: String(port), HOST: '127.0.0.1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let output = '';
-  await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`serve.mjs did not start: ${output}`)), 10_000);
-    const onData = (chunk) => {
-      output += chunk.toString();
-      if (output.includes('Serving')) {
+  try {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`serve.mjs did not start: ${output}`)), 10_000);
+      const onData = (chunk) => {
+        output += chunk.toString();
+        if (output.includes('Serving')) {
+          clearTimeout(timer);
+          resolve();
+        }
+      };
+      child.stdout.on('data', onData);
+      child.stderr.on('data', onData);
+      child.once('exit', (code) => {
         clearTimeout(timer);
-        resolve();
-      }
-    };
-    child.stdout.on('data', onData);
-    child.stderr.on('data', onData);
-    child.once('exit', (code) => {
-      clearTimeout(timer);
-      reject(new Error(`serve.mjs exited with ${code}: ${output}`));
+        reject(new Error(`serve.mjs exited with ${code}: ${output}`));
+      });
     });
-  });
+  } catch (error) {
+    if (child.exitCode === null) child.kill();
+    removeDir(outDir);
+    throw error;
+  }
   child.removeAllListeners('exit');
   return {
     baseUrl: `http://127.0.0.1:${port}`,
     deployed: false,
+    profile: profileOverride ? profileWithOverride(realProfile, profileOverride) : realProfile,
+    profileOverride,
     stop: async () => {
       if (child.exitCode === null) {
         const exited = new Promise((resolve) => child.once('exit', resolve));
         child.kill();
         await exited;
       }
+      removeDir(outDir);
     },
   };
 }

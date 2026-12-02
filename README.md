@@ -17,9 +17,10 @@ Requires Node.js 22+ (tested with Node 24). The site itself has **no runtime dep
 |---------|--------------|
 | `npm run build` | Generates `dist/` (23 pages). In draft mode, blocks that use unconfirmed facts are marked "Unverified C-xx". |
 | `npm run build:release` | The same, but fails if any page uses a fact that is not `confirmed` or text that still has a TODO. |
+| `node src/build.mjs --out .tmp/<dir> --profile-override <file>` | Test builds only: writes to a folder in `.tmp/` and merges a fixture's facts over `content/profile.json` in memory. The release build refuses `--profile-override`. |
 | `npm run serve` | Serves `dist/` at http://localhost:8080 and mimics the `.htaccess` 404 behaviour. |
 | `npm test` | Unit tests (Node test runner): content parity, facts, contact logic, build output, HTML validation, release gate. |
-| `npm run test:browser` | Browser tests in headless Edge or Chrome over CDP: navigation, language switching, keyboard, mobile menu, responsive layout, form, cookies and third-party requests, 404, axe-core. Set `BROWSER=chrome` to change the browser. Set `BASE_URL=https://...` to test the deployed site. |
+| `npm run test:browser` | Browser tests in headless Edge or Chrome over CDP: navigation, language switching, keyboard, mobile menu, responsive layout, form, cookies and third-party requests, 404, axe-core. Each test file builds its own draft site into `.tmp/` (`dist/` is not touched) with the test fixture `tests/fixtures/profile-override.contact.json` (C-25 = the reserved address `contact@example.test`); one test builds the real content to check the "address not configured" state. Set `BROWSER=chrome` to change the browser. Set `BASE_URL=https://...` to test the deployed site. |
 | `node tools/render-diagrams.mjs` | Renders the Mermaid diagrams to `docs/diagrams/rendered/*.svg` locally, with no network. |
 
 ## How it works

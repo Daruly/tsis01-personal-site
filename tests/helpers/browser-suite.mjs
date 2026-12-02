@@ -1,22 +1,33 @@
 // Shared setup for tests/browser/*.test.mjs: one site (local server or BASE_URL) and one
 // headless browser (BROWSER=edge|chrome) per test file, plus page-level helpers.
 
+import path from 'node:path';
 import { after, before } from 'node:test';
 import { Page, launchBrowser } from './cdp.mjs';
+import { PROJECT_DIR } from './paths.mjs';
 import { startSite } from './site.mjs';
 
-/** Registers before/after hooks; the returned object is filled in by `before`. */
-export function useBrowserSuite() {
-  const suite = { baseUrl: null, browser: null, deployed: false };
+/**
+ * Registers before/after hooks; the returned object is filled in by `before`.
+ * `options` go to startSite(): by default the local site is a draft build with the
+ * contact fixture; `{ profileOverride: null }` builds from the real content only.
+ * `suite.profile` is the profile the site under test was built from.
+ */
+export function useBrowserSuite(options = {}) {
+  const suite = { baseUrl: null, browser: null, deployed: false, profile: null };
   let site;
   before(async () => {
-    site = await startSite();
+    site = await startSite(options);
     suite.baseUrl = site.baseUrl;
     suite.deployed = site.deployed;
+    suite.profile = site.profile;
     suite.origin = new URL(site.baseUrl).origin;
     suite.browser = await launchBrowser();
     suite.url = (pathname) => `${suite.baseUrl}${pathname}`;
-    console.log(`# browser: ${suite.browser.product} (headless), site: ${suite.baseUrl}${suite.deployed ? ' (BASE_URL)' : ' (local dist/, draft build)'}`);
+    const source = site.deployed
+      ? 'BASE_URL'
+      : `local draft build in .tmp/, ${site.profileOverride ? `profile override ${path.relative(PROJECT_DIR, site.profileOverride).split(path.sep).join('/')}` : 'real content only'}`;
+    console.log(`# browser: ${suite.browser.product} (headless), site: ${suite.baseUrl} (${source})`);
   });
   after(async () => {
     await suite.browser?.close();
@@ -35,28 +46,39 @@ export async function withPage(suite, fn, options = {}) {
   }
 }
 
+/** The contact form's documented testability hook (assets/js/contact.js, design 7.3). */
+export const MAILTO_EVENT = 'contact:mailto';
+
 /**
- * Records and cancels every navigation of the page to a non-HTTP URL (mailto:) with the
- * Navigation API, so a test can read the composed URL without a mail program opening.
- * contact.js itself offers no hook: it assigns window.location.href directly.
+ * Listens to the contact form's cancellable `contact:mailto` event: records the composed
+ * URL and cancels the event, so no mail program opens and the page shows exactly what a
+ * visitor sees. As a safety net, any navigation to a non-HTTP URL that bypasses the hook is
+ * recorded and cancelled too (Navigation API, where available); tests assert that this list
+ * stays empty.
  */
-export async function trapExternalNavigation(page) {
-  const installed = await page.evaluate(() => {
-    if (!('navigation' in window)) return false;
-    window.__trappedNavigations = [];
-    navigation.addEventListener('navigate', (event) => {
-      const url = event.destination.url;
-      if (/^https?:/i.test(url)) return;
-      window.__trappedNavigations.push({ url, cancelable: event.cancelable });
-      if (event.cancelable) event.preventDefault();
+export async function captureMailto(page) {
+  await page.evaluate((eventName) => {
+    window.__mailtoEvents = [];
+    window.__bypassedNavigations = [];
+    document.addEventListener(eventName, (event) => {
+      window.__mailtoEvents.push({ url: event.detail?.url ?? null, cancelable: event.cancelable, target: event.target?.id ?? null });
+      event.preventDefault();
     });
+    if ('navigation' in window) {
+      navigation.addEventListener('navigate', (event) => {
+        const url = event.destination.url;
+        if (/^https?:/i.test(url)) return;
+        window.__bypassedNavigations.push(url);
+        if (event.cancelable) event.preventDefault();
+      });
+    }
     return true;
-  });
-  if (!installed) throw new Error('Navigation API unavailable: cannot capture the mailto: URL safely');
+  }, [MAILTO_EVENT]);
 }
 
-export async function trappedNavigations(page) {
-  return page.evaluate(() => window.__trappedNavigations ?? []);
+/** { events: [{ url, cancelable, target }], bypassed: [url] } recorded by captureMailto(). */
+export async function capturedMailto(page) {
+  return page.evaluate(() => ({ events: window.__mailtoEvents ?? [], bypassed: window.__bypassedNavigations ?? [] }));
 }
 
 /** Describes the focused element for assertion messages. */

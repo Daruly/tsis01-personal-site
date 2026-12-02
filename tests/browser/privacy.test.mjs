@@ -4,12 +4,12 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { Page } from '../helpers/cdp.mjs';
-import { trapExternalNavigation, trappedNavigations, useBrowserSuite } from '../helpers/browser-suite.mjs';
+import { captureMailto, capturedMailto, useBrowserSuite } from '../helpers/browser-suite.mjs';
 import { ALL_PAGE_URLS } from '../helpers/site.mjs';
 
 const suite = useBrowserSuite();
 let page;
-const visit = { documentCookies: [], storage: null, trapped: [], cookies: [], requests: [], setCookies: [] };
+const visit = { documentCookies: [], storage: null, mailto: { events: [], bypassed: [] }, cookies: [], requests: [], setCookies: [] };
 
 // InfinityFree's security system may set its own "__test" cookie on the deployed site
 // (design open point 6, privacy statement item 5); it is reported, not counted as the site's.
@@ -34,7 +34,7 @@ describe('privacy during a full visit (AC-13, NFR-04)', () => {
 
     await page.goto(suite.url('/en/contact/'));
     await page.waitForFunction(() => document.getElementById('contact-form')?.hidden === false);
-    await trapExternalNavigation(page);
+    await captureMailto(page);
     const requestsBeforeForm = page.requests.length;
     await page.click('#contact-form button[type="submit"]');
     await page.click('#cf-name');
@@ -43,8 +43,8 @@ describe('privacy during a full visit (AC-13, NFR-04)', () => {
     await page.click('#cf-message');
     await page.type('Checking what the site stores.');
     await page.click('#contact-form button[type="submit"]');
-    await page.waitForFunction(() => window.__trappedNavigations?.length > 0, [], 5000);
-    visit.trapped = await trappedNavigations(page);
+    await page.waitForFunction(() => window.__mailtoEvents?.length > 0, [], 5000);
+    visit.mailto = await capturedMailto(page);
     visit.formRequests = page.requests.slice(requestsBeforeForm).map((r) => r.url);
     await recordCookie('/en/contact/ after the form');
 
@@ -95,8 +95,9 @@ describe('privacy during a full visit (AC-13, NFR-04)', () => {
   });
 
   test('AC-10 AC-13: the contact form composed a mailto: URL and sent nothing to the server', () => {
-    assert.equal(visit.trapped.length, 1, JSON.stringify(visit.trapped));
-    assert.match(visit.trapped[0].url, /^mailto:/);
+    assert.equal(visit.mailto.events.length, 1, JSON.stringify(visit.mailto));
+    assert.match(visit.mailto.events[0].url, /^mailto:/);
+    assert.deepEqual(visit.mailto.bypassed, [], 'no navigation bypassed the contact:mailto hook');
     assert.deepEqual(visit.formRequests, [], 'requests while using the form');
   });
 });

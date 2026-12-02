@@ -128,10 +128,15 @@ export function skipLink(ctxs) {
   return html`<a class="skip-link" href="#main">${parts}</a>`;
 }
 
-/** Draft-only banner at the top of every page. */
+/**
+ * Draft-only banner at the top of every page. It is a named region landmark, so all
+ * page content stays inside landmarks (axe-core `region`). Release builds render
+ * nothing here, so release pages do not change.
+ */
 export function draftBanner(ctxs) {
   const list = Array.isArray(ctxs) ? ctxs : [ctxs];
   if (!list[0].draft) return '';
+  const label = list.map((c) => c.plain('common.draftBannerLabel')).join(' / ');
   const parts = list.map((c) => html`<span lang="${c.lang}">${c.t('common.draftBanner')}</span>`);
-  return html`<p class="draft-banner">${parts}</p>`;
+  return html`<section class="draft-banner" aria-label="${label}">${parts}</section>`;
 }

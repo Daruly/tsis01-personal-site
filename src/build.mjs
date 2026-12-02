@@ -1,11 +1,19 @@
-// CLI entry: `node src/build.mjs [--release]` (design 2.1, steps 1-8).
-// Draft mode always writes dist/ and marks unverified facts; release mode writes dist/
-// only when the gate finds no problem, otherwise it removes dist/ and exits with code 1.
+// CLI entry: `node src/build.mjs [--release] [--out <dir>] [--profile-override <file>]`
+// (design 2.1, steps 1-8). Draft mode always writes the output and marks unverified facts;
+// release mode writes it only when the gate finds no problem, otherwise it removes the
+// output directory and exits with code 1.
+//
+// Test-only options (draft mode):
+//   --out <dir>                output directory: dist/ (default) or a directory inside .tmp/
+//   --profile-override <file>  JSON file whose facts replace facts of content/profile.json
+//                              (tests/fixtures/); refused in release mode, so a test value
+//                              can never reach a release build.
 
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { ASSETS_DIR, ASSET_FILES, DIST_DIR, LANGS, routes } from './config.mjs';
+import { parseArgs } from 'node:util';
+import { ASSETS_DIR, ASSET_FILES, DIST_DIR, LANGS, ROOT_DIR, routes } from './config.mjs';
 import { ContentError, checkParity, findTodos, loadContent, lookup } from './content.mjs';
 import { FactRegistry, createPageContext } from './facts.mjs';
 import { collectProblems, formatProblems } from './gate.mjs';
@@ -93,10 +101,49 @@ function renderAll({ profile, texts, registry, assets }) {
   });
 }
 
-function writeDist(pages, assets) {
-  rmSync(DIST_DIR, { recursive: true, force: true });
+const TMP_DIR = path.join(ROOT_DIR, '.tmp');
+
+class UsageError extends Error {}
+
+/**
+ * The output directory is deleted and rewritten on every build, so only dist/ or a
+ * directory strictly inside .tmp/ is accepted.
+ */
+function resolveOutDir(value) {
+  if (value === undefined) return DIST_DIR;
+  const out = path.resolve(value);
+  const insideTmp = out.startsWith(TMP_DIR + path.sep);
+  if (out !== DIST_DIR && !insideTmp) {
+    throw new UsageError(`--out must be dist/ or a directory inside .tmp/, got ${value}`);
+  }
+  return out;
+}
+
+function parseOptions(argv) {
+  let values;
+  try {
+    ({ values } = parseArgs({
+      args: argv,
+      options: {
+        release: { type: 'boolean', default: false },
+        out: { type: 'string' },
+        'profile-override': { type: 'string' },
+      },
+      strict: true,
+    }));
+  } catch (error) {
+    throw new UsageError(error.message);
+  }
+  const profileOverride = values['profile-override'] ? path.resolve(values['profile-override']) : null;
+  return { release: values.release, outDir: resolveOutDir(values.out), profileOverride };
+}
+
+const shown = (dir) => `${path.relative(ROOT_DIR, dir).split(path.sep).join('/')}/`;
+
+function writeDist(outDir, pages, assets) {
+  rmSync(outDir, { recursive: true, force: true });
   const write = (rel, content) => {
-    const full = path.join(DIST_DIR, rel);
+    const full = path.join(outDir, rel);
     mkdirSync(path.dirname(full), { recursive: true });
     writeFileSync(full, content);
   };
@@ -123,11 +170,20 @@ function printDraftSummary(registry, texts) {
   console.log('Run `npm run build:release` for the full release gate.');
 }
 
-function main() {
-  const release = process.argv.includes('--release');
+function main({ release, outDir, profileOverride }) {
   const mode = release ? 'release' : 'draft';
 
-  const { profile, texts } = loadContent();
+  if (release && profileOverride) {
+    rmSync(outDir, { recursive: true, force: true });
+    console.error(`Release build refused: --profile-override is for test builds only. Nothing written to ${shown(outDir)}.`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const { profile, texts } = loadContent({ profileOverride });
+  if (profileOverride) {
+    console.log(`Profile override (test build): ${path.relative(ROOT_DIR, profileOverride).split(path.sep).join('/')}`);
+  }
   const assets = prepareAssets();
   const registry = new FactRegistry(profile, mode);
   const pages = renderAll({ profile, texts, registry, assets });
@@ -137,16 +193,16 @@ function main() {
   if (release) {
     const problems = collectProblems({ registry, texts, profile, pages, overBudget: sizeProblems });
     if (problems.length) {
-      rmSync(DIST_DIR, { recursive: true, force: true });
-      console.error(`Release gate: ${problems.length} problems. Nothing written to dist/.`);
+      rmSync(outDir, { recursive: true, force: true });
+      console.error(`Release gate: ${problems.length} problems. Nothing written to ${shown(outDir)}.`);
       console.error(formatProblems(problems));
       process.exitCode = 1;
       return;
     }
   }
 
-  writeDist(pages, assets);
-  console.log(`${release ? 'Release' : 'Draft'} build: ${pages.length} HTML pages written to dist/.`);
+  writeDist(outDir, pages, assets);
+  console.log(`${release ? 'Release' : 'Draft'} build: ${pages.length} HTML pages written to ${shown(outDir)}.`);
   console.log(formatReport(rows));
   if (sizeProblems.length) {
     console.log('Over budget (warning in draft):');
@@ -155,14 +211,26 @@ function main() {
   if (!release) printDraftSummary(registry, texts);
 }
 
+let options;
 try {
-  main();
+  options = parseOptions(process.argv.slice(2));
 } catch (error) {
-  if (error instanceof ContentError) {
-    console.error(error.message);
-    rmSync(DIST_DIR, { recursive: true, force: true });
-    process.exitCode = 1;
-  } else {
-    throw error;
+  if (!(error instanceof UsageError)) throw error;
+  console.error(error.message);
+  console.error('Usage: node src/build.mjs [--release] [--out <dir>] [--profile-override <file>]');
+  process.exitCode = 2;
+}
+
+if (options) {
+  try {
+    main(options);
+  } catch (error) {
+    if (error instanceof ContentError) {
+      console.error(error.message);
+      rmSync(options.outDir, { recursive: true, force: true });
+      process.exitCode = 1;
+    } else {
+      throw error;
+    }
   }
 }

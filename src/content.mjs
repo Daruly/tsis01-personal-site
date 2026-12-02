@@ -34,8 +34,8 @@ export function isEmail(value) {
   return typeof value === 'string' && EMAIL_RE.test(value);
 }
 
-/** Schema check of profile.json (design 2.1 step 1). Throws on the first structural error. */
-export function validateProfile(profile) {
+/** Schema check of profile.json (design 2.1 step 1). Throws with every structural error. */
+export function validateProfile(profile, name = 'content/profile.json') {
   const errors = [];
   if (profile.schemaVersion !== 1) errors.push('schemaVersion must be 1');
   const site = profile.site ?? {};
@@ -86,7 +86,7 @@ export function validateProfile(profile) {
 
   if (!Array.isArray(profile.i18n?.sameInAllLanguages)) errors.push('i18n.sameInAllLanguages must be a list');
 
-  if (errors.length) throw new ContentError(`content/profile.json is invalid:\n  ${errors.join('\n  ')}`);
+  if (errors.length) throw new ContentError(`${name} is invalid:\n  ${errors.join('\n  ')}`);
 }
 
 /** Flattens a content tree into { 'a.b.c': value } with arrays kept as leaves. */
@@ -167,10 +167,52 @@ export function findUntranslated(texts, allowlist) {
   return problems;
 }
 
-/** Reads all content files and checks profile.json. */
-export function loadContent() {
-  const profile = readJson('profile.json');
+/**
+ * Test-only profile override (design 2.1): `{ "description"?, "facts": [{ "id", ... }] }`.
+ * Each entry replaces the given fields of the existing fact with the same id; everything
+ * else still comes from content/profile.json. The result is validated like the real file.
+ * Returns a new object; the real profile is not modified and nothing is written to disk.
+ */
+export function applyProfileOverride(profile, override, source = 'profile override') {
+  const errors = [];
+  if (override === null || typeof override !== 'object' || Array.isArray(override)) {
+    throw new ContentError(`${source}: must be a JSON object`);
+  }
+  for (const key of Object.keys(override)) {
+    if (key !== 'description' && key !== 'facts') errors.push(`unknown top-level key "${key}"`);
+  }
+  if (!Array.isArray(override.facts) || override.facts.length === 0) errors.push('"facts" must be a non-empty list');
+  const known = new Set(profile.facts.map((f) => f.id));
+  const replacements = new Map();
+  for (const entry of override.facts ?? []) {
+    if (!known.has(entry?.id)) errors.push(`fact "${entry?.id}" does not exist in content/profile.json`);
+    else if (replacements.has(entry.id)) errors.push(`fact ${entry.id} is listed twice`);
+    else replacements.set(entry.id, entry);
+  }
+  if (errors.length) throw new ContentError(`${source} is invalid:\n  ${errors.join('\n  ')}`);
+  return {
+    ...profile,
+    facts: profile.facts.map((fact) => (replacements.has(fact.id) ? { ...fact, ...replacements.get(fact.id) } : fact)),
+  };
+}
+
+/**
+ * Reads all content files and checks profile.json. `profileOverride` is the path of a
+ * test-only override file (see applyProfileOverride); the build refuses it in release mode.
+ */
+export function loadContent({ profileOverride = null } = {}) {
+  let profile = readJson('profile.json');
   validateProfile(profile);
+  if (profileOverride) {
+    let override;
+    try {
+      override = JSON.parse(readFileSync(profileOverride, 'utf8'));
+    } catch (error) {
+      throw new ContentError(`Cannot read profile override ${profileOverride}: ${error.message}`);
+    }
+    profile = applyProfileOverride(profile, override, `Profile override ${profileOverride}`);
+    validateProfile(profile, `content/profile.json with override ${profileOverride}`);
+  }
   const texts = Object.fromEntries(LANGS.map((lang) => [lang, readJson(`${lang}.json`)]));
   for (const key of profile.i18n.sameInAllLanguages) {
     if (flatten(texts.en)[key] === undefined) {

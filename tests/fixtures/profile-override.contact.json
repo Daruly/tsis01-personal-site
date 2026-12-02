@@ -1,0 +1,11 @@
+{
+  "description": "Test-only override for content/profile.json, read by `node src/build.mjs --profile-override`. It confirms C-25 with the reserved test address contact@example.test (.test is reserved by RFC 2606), so the browser tests can check the contact mechanism without the student's real address. All other facts still come from content/profile.json. The release build refuses any override.",
+  "facts": [
+    {
+      "id": "C-25",
+      "status": "confirmed",
+      "source": "test fixture, not a real address",
+      "values": { "email": "contact@example.test" }
+    }
+  ]
+}

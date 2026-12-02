@@ -1,7 +1,13 @@
 // Contact form (FR-10, FR-11, design 7.3).
-// Pure functions validate() and buildMailto() are exported for unit tests in Node.
-// In a browser the module reveals the form, shows localized errors and opens a
+// Pure functions validate(), isRecipient() and buildMailto() are exported for unit tests
+// in Node. In a browser the module reveals the form, shows localized errors and opens a
 // mailto: URL. Nothing is sent to the web server; text is set with textContent only.
+//
+// Testability hook (design 7.3): right before navigating, the form dispatches a
+// cancellable, bubbling CustomEvent named MAILTO_EVENT ("contact:mailto") whose
+// detail.url is the composed mailto: URL. Nothing on the site listens to it, so visitors
+// see no difference. A test can read the URL and call preventDefault() to stop only the
+// navigation; the status message is the same as for a visitor.
 
 export const LIMITS = Object.freeze({
   name: Object.freeze({ min: 2, max: 80 }),
@@ -9,6 +15,9 @@ export const LIMITS = Object.freeze({
 });
 
 export const TOPICS = Object.freeze(['study', 'project', 'other']);
+
+/** Name of the cancellable event dispatched before the mail program is opened. */
+export const MAILTO_EVENT = 'contact:mailto';
 
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 // C0 and C1 control characters except LF (U+000A).
@@ -77,17 +86,25 @@ export function fillTemplate(template, params) {
 }
 
 /**
+ * True only for exactly one plain address: no list, no query, no header, not empty.
+ * An empty value means the contact address (C-25) is not configured.
+ */
+export function isRecipient(value) {
+  return typeof value === 'string' && EMAIL_RE.test(value);
+}
+
+/**
  * Builds the mailto: URL. Subject and body are percent-encoded with
  * encodeURIComponent, so input such as "&cc=x@example.com" stays inside the body
- * and cannot add recipients or headers. `to` must be a plain address or empty.
+ * and cannot add recipients or headers. `to` must be exactly one plain address;
+ * anything else, including an empty value, throws (AC-10).
  */
 export function buildMailto({ to, subjectTemplate, signatureTemplate, topicLabel, name, message }) {
-  const address = String(to ?? '');
-  if (address !== '' && !EMAIL_RE.test(address)) throw new Error('Invalid recipient address');
+  if (!isRecipient(to)) throw new Error('Invalid recipient address: exactly one plain address is required');
   const subject = fillTemplate(subjectTemplate, { topic: topicLabel, name });
   const signature = fillTemplate(signatureTemplate, { name });
   const body = `${String(message).replace(/\r?\n/g, '\r\n')}\r\n\r\n${signature}`;
-  return `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 /** Localized message for an error code from the form's data-msg-* attributes. */
@@ -103,6 +120,8 @@ function init(form) {
     tooLong: form.dataset.msgTooLong,
   };
   const status = form.querySelector('[role="status"]');
+  // Rendered empty when C-25 has no address (draft builds only; the release gate requires it).
+  const recipient = form.dataset.to ?? '';
   const nameInput = form.elements.namedItem('name');
   const messageInput = form.elements.namedItem('message');
   const radios = [...form.querySelectorAll('input[name="topic"]')];
@@ -141,9 +160,14 @@ function init(form) {
       fields[first].controls[0].focus();
       return;
     }
+    if (!isRecipient(recipient)) {
+      // No address configured: never compose a mailto: URL without a recipient.
+      status.textContent = form.dataset.msgNotConfigured;
+      return;
+    }
     const topicRadio = radios.find((r) => r.value === result.values.topic);
     const url = buildMailto({
-      to: form.dataset.to,
+      to: recipient,
       subjectTemplate: form.dataset.subject,
       signatureTemplate: form.dataset.signature,
       topicLabel: topicRadio ? topicRadio.dataset.label : result.values.topic,
@@ -151,7 +175,8 @@ function init(form) {
       message: result.values.message,
     });
     status.textContent = form.dataset.msgOpened;
-    window.location.href = url;
+    const hook = new CustomEvent(MAILTO_EVENT, { bubbles: true, cancelable: true, detail: { url } });
+    if (form.dispatchEvent(hook)) window.location.href = url;
   });
 
   // After the first submit, fields re-validate while the visitor corrects them.
