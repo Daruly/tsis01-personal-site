@@ -1,0 +1,23 @@
+{
+  "name": "tsis01-personal-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Three-language personal website of Aidaruly Ali (KBTU Software Engineering, TSIS #01)",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node src/build.mjs",
+    "build:release": "node src/build.mjs --release",
+    "serve": "node src/serve.mjs",
+    "test": "node --test tests/unit/",
+    "test:browser": "node --test tests/browser/"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "html-validate": "11.24.0",
+    "mermaid": "12.4.1"
+  }
+}

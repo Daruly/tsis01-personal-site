@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "site": {
+    "origin": "",
+    "lastUpdated": "2026-12-02",
+    "hostPrivacyPolicy": "https://www.infinityfree.com/privacy/",
+    "languages": [
+      { "code": "kk", "endonym": "Қазақша" },
+      { "code": "ru", "endonym": "Русский" },
+      { "code": "en", "endonym": "English" }
+    ]
+  },
+  "facts": [
+    {
+      "id": "C-01",
+      "status": "confirmed",
+      "statusNote": "confirmed (Latin only)",
+      "fact": "Name: Aidaruly Ali (Latin spelling; Kazakh and Russian spelling not yet given)",
+      "source": "course submissions",
+      "values": { "nameLatin": "Aidaruly Ali" }
+    },
+    {
+      "id": "C-02",
+      "status": "confirmed",
+      "fact": "Student at KBTU (Kazakh-British Technical University), Almaty",
+      "source": "course submissions",
+      "values": { "university": "KBTU", "city": "Almaty" }
+    },
+    {
+      "id": "C-03",
+      "status": "missing",
+      "fact": "Major at KBTU",
+      "source": null,
+      "values": null
+    },
+    {
+      "id": "C-04",
+      "status": "missing",
+      "statusNote": "missing (do not guess from the student ID)",
+      "fact": "Year of study / expected graduation",
+      "source": null,
+      "values": null
+    },
+    {
+      "id": "C-05",
+      "status": "missing",
+      "fact": "Previous high school",
+      "source": null,
+      "values": null
+    },
+    {
+      "id": "C-06",
+      "status": "draft",
+      "fact": "KBTU course \"Programming Principles 2\" (lab repository, Python)",
+      "source": "GitHub Daruly/KBTU_PP2, created 2025-01",
+      "values": { "progress": null, "repo": "https://github.com/Daruly/KBTU_PP2", "tech": ["Python"] }
+    },
+    {
+      "id": "C-07",
+      "status": "draft",
+      "statusNote": "draft (course name inferred from the repository name)",
+      "fact": "KBTU course \"Databases\" (repository KBTU_DB)",
+      "source": "GitHub Daruly/KBTU_DB, created 2025-10",
+      "values": { "progress": null, "repo": "https://github.com/Daruly/KBTU_DB" }
+    },
+    {
+      "id": "C-08",
+      "status": "confirmed",
+      "statusNote": "confirmed as a current course; \"completed\" status missing",
+      "fact": "KBTU course \"Software Engineering\" (in progress, autumn 2026; practices with Git, issues, code review and AI agents)",
+      "source": "course work in this repository's history",
+      "values": { "progress": "inProgress" }
+    },
+    {
+      "id": "C-09",
+      "status": "draft",
+      "fact": "Competitive programming in C++",
+      "source": "GitHub profile README Daruly/Ali (2022)",
+      "values": { "tech": ["C++"] }
+    },
+    {
+      "id": "C-10",
+      "status": "draft",
+      "fact": "Mobile apps in Java and Kotlin",
+      "source": "GitHub profile README (2022)",
+      "values": { "tech": ["Java", "Kotlin"] }
+    },
+    {
+      "id": "C-11",
+      "status": "draft",
+      "fact": "Telegram bots in Python (aiogram)",
+      "source": "GitHub profile README (2022)",
+      "values": { "tech": ["Python", "aiogram"] }
+    },
+    {
+      "id": "C-12",
+      "status": "draft",
+      "fact": "Backend in Python (Flask)",
+      "source": "GitHub profile README (2022)",
+      "values": { "tech": ["Python", "Flask"] }
+    },
+    {
+      "id": "C-13",
+      "status": "draft",
+      "statusNote": "draft (what is MPD-club? still active?)",
+      "fact": "\"CEO of MPD-club\"",
+      "source": "GitHub profile README (2022)",
+      "values": { "organisation": "MPD-club" }
+    },
+    {
+      "id": "C-14",
+      "status": "draft",
+      "statusNote": "draft (still true? safe to link?)",
+      "fact": "\"Co-founder of myextra.kz\"",
+      "source": "GitHub profile README (2022)",
+      "values": { "organisation": "myextra.kz" }
+    },
+    {
+      "id": "C-15",
+      "status": "draft",
+      "statusNote": "draft (role? OK to name the employer?)",
+      "fact": "Company on GitHub profile: Tynda Music",
+      "source": "GitHub profile company field",
+      "values": { "organisation": "Tynda Music" }
+    },
+    {
+      "id": "C-16",
+      "status": "draft",
+      "statusNote": "draft (result/placement missing; teammate not named without permission)",
+      "fact": "nFactorial AI Cup 2023, game track (team of two, Java bot)",
+      "source": "GitHub Daruly/nFactorial-AI-Cup-GameTrack",
+      "values": { "repo": "https://github.com/Daruly/nFactorial-AI-Cup-GameTrack", "demo": null, "tech": ["Java"], "teamSize": 2 }
+    },
+    {
+      "id": "C-17",
+      "status": "draft",
+      "fact": "Project: Job Board, full stack (FastAPI, Next.js, PostgreSQL, Redis), deployed on Railway",
+      "source": "GitHub Daruly/jobBoard (public)",
+      "values": { "repo": "https://github.com/Daruly/jobBoard", "demo": null, "tech": ["FastAPI", "Next.js", "PostgreSQL", "Redis"] }
+    },
+    {
+      "id": "C-18",
+      "status": "draft",
+      "fact": "Project: HTTPS server in Go with automatic Let's Encrypt certificates",
+      "source": "GitHub Daruly/certManagement (public)",
+      "values": { "repo": "https://github.com/Daruly/certManagement", "demo": null, "tech": ["Go", "Let's Encrypt"] }
+    },
+    {
+      "id": "C-19",
+      "status": "draft",
+      "fact": "Project: end-to-end analytics pipeline (Python, Docker, PostgreSQL, telecom events)",
+      "source": "GitHub Daruly/e2eAnalyticsPipeline (public)",
+      "values": { "repo": "https://github.com/Daruly/e2eAnalyticsPipeline", "demo": null, "tech": ["Python", "Docker", "PostgreSQL"] }
+    },
+    {
+      "id": "C-20",
+      "status": "confirmed",
+      "fact": "Project: Smart Campus Room Availability Checker (React + Vite; KBTU SE practice with issues, PRs, AI and human review)",
+      "source": "GitHub Daruly/smart-campus-room-checker (public)",
+      "values": { "repo": "https://github.com/Daruly/smart-campus-room-checker", "demo": null, "tech": ["React", "Vite"] }
+    },
+    {
+      "id": "C-21",
+      "status": "missing",
+      "fact": "Hobbies and interests",
+      "source": null,
+      "values": null
+    },
+    {
+      "id": "C-22",
+      "status": "missing",
+      "statusNote": "missing (C-16 may be one)",
+      "fact": "Achievements (olympiads, hackathons, certificates)",
+      "source": null,
+      "values": null
+    },
+    {
+      "id": "C-23",
+      "status": "missing",
+      "statusNote": "missing (C-13 may be one)",
+      "fact": "Extracurricular activities",
+      "source": null,
+      "values": null
+    },
+    {
+      "id": "C-24",
+      "status": "missing",
+      "fact": "Future study / career plans",
+      "source": null,
+      "values": null
+    },
+    {
+      "id": "C-25",
+      "status": "missing",
+      "fact": "Public contact e-mail for the site (a dedicated or university address is recommended)",
+      "source": null,
+      "values": null
+    },
+    {
+      "id": "C-26",
+      "status": "confirmed",
+      "statusNote": "GitHub confirmed; others missing",
+      "fact": "Professional links: GitHub https://github.com/Daruly (confirmed public); LinkedIn or Telegram",
+      "source": "GitHub",
+      "values": { "github": "https://github.com/Daruly", "linkedin": null, "telegram": null }
+    },
+    {
+      "id": "C-27",
+      "status": "missing",
+      "statusNote": "missing (optional; without a photo, no photo is shown)",
+      "fact": "Photo of Ali",
+      "source": null,
+      "values": null
+    }
+  ],
+  "blocks": {
+    "site.name": { "facts": ["C-01"], "required": true },
+    "footer.copyright": { "facts": ["C-01"], "required": true },
+    "footer.github": { "facts": ["C-26"], "required": true },
+    "meta.home.description": { "facts": ["C-01", "C-02"], "required": true },
+    "meta.root.description": { "facts": ["C-02"], "required": true },
+    "home.heading": { "facts": ["C-01"], "required": true },
+    "home.intro": { "facts": ["C-01", "C-02", "C-03"], "required": true },
+    "home.focus": { "facts": ["C-08", "C-20"], "required": true },
+    "education.university": { "facts": ["C-02"], "required": true },
+    "education.university.major": { "facts": ["C-03"], "required": true },
+    "education.university.year": { "facts": ["C-04"], "required": false },
+    "education.school": { "facts": ["C-05"], "required": true },
+    "activities.hobbies": { "facts": ["C-21"], "required": false },
+    "activities.achievements": { "facts": ["C-22"], "required": false },
+    "activities.extracurricular": { "facts": ["C-23"], "required": false },
+    "plans.now": { "facts": ["C-08"], "required": true },
+    "plans.study": { "facts": ["C-24"], "required": true },
+    "plans.career": { "facts": ["C-24"], "required": true },
+    "contact.email": { "facts": ["C-25"], "required": true },
+    "contact.github": { "facts": ["C-26"], "required": true },
+    "form": { "facts": ["C-25"], "required": true },
+    "privacy": { "facts": ["C-01", "C-02"], "required": true }
+  },
+  "lists": {
+    "courses": [
+      { "key": "pp2", "fact": "C-06" },
+      { "key": "db", "fact": "C-07" },
+      { "key": "se", "fact": "C-08" }
+    ],
+    "projects": [
+      { "key": "smartCampus", "fact": "C-20" },
+      { "key": "jobBoard", "fact": "C-17" },
+      { "key": "certManagement", "fact": "C-18" },
+      { "key": "analyticsPipeline", "fact": "C-19" },
+      { "key": "nfactorialBot", "fact": "C-16" }
+    ],
+    "otherExperience": [
+      { "key": "cpp", "fact": "C-09" },
+      { "key": "mobile", "fact": "C-10" },
+      { "key": "bots", "fact": "C-11" },
+      { "key": "backend", "fact": "C-12" }
+    ]
+  },
+  "i18n": {
+    "sameInAllLanguages": [
+      "site.name",
+      "home.heading",
+      "form.mail.signature",
+      "education.courses.items.pp2.title",
+      "projects.items.smartCampus.title",
+      "projects.items.jobBoard.title"
+    ]
+  }
+}
