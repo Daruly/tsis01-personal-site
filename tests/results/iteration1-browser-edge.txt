@@ -1,0 +1,232 @@
+
+> tsis01-personal-site@0.1.0 test:browser
+> node --test --test-reporter=spec --test-concurrency=1 --test-timeout=180000 "tests/browser/*.test.mjs"
+
+# browser: Edg/158.0.4370.45 (headless), site: http://127.0.0.1:52514 (local dist/, draft build)
+▶ accessibility with axe-core (NFR-03)
+  ✔ NFR-03: axe-core finds no serious or critical violation on the kk pages (light scheme) (1710.8254ms)
+  ℹ /kk/: region (moderate) x1: .draft-banner
+  ℹ /kk/education/: region (moderate) x1: .draft-banner
+  ℹ /kk/projects/: region (moderate) x1: .draft-banner
+  ℹ /kk/activities/: region (moderate) x1: .draft-banner
+  ℹ /kk/plans/: region (moderate) x1: .draft-banner
+  ℹ /kk/contact/: region (moderate) x1: .draft-banner
+  ℹ /kk/no-such-page/: region (moderate) x1: .draft-banner
+  ✔ NFR-03: axe-core finds no serious or critical violation on the ru pages (light scheme) (1301.5174ms)
+  ℹ /ru/: region (moderate) x1: .draft-banner
+  ℹ /ru/education/: region (moderate) x1: .draft-banner
+  ℹ /ru/projects/: region (moderate) x1: .draft-banner
+  ℹ /ru/activities/: region (moderate) x1: .draft-banner
+  ℹ /ru/plans/: region (moderate) x1: .draft-banner
+  ℹ /ru/contact/: region (moderate) x1: .draft-banner
+  ℹ /ru/no-such-page/: region (moderate) x1: .draft-banner
+  ✔ NFR-03: axe-core finds no serious or critical violation on the en pages (light scheme) (1222.4971ms)
+  ℹ /en/: region (moderate) x1: .draft-banner
+  ℹ /en/education/: region (moderate) x1: .draft-banner
+  ℹ /en/projects/: region (moderate) x1: .draft-banner
+  ℹ /en/activities/: region (moderate) x1: .draft-banner
+  ℹ /en/plans/: region (moderate) x1: .draft-banner
+  ℹ /en/contact/: region (moderate) x1: .draft-banner
+  ℹ /en/no-such-page/: region (moderate) x1: .draft-banner
+  ✔ NFR-03: axe-core finds no serious or critical violation on the trilingual root pages (light scheme) (576.1015ms)
+  ℹ /: region (moderate) x1: p
+  ℹ /no-such-page: region (moderate) x1: .draft-banner
+  ✔ NFR-03: axe-core finds no serious or critical violation on the kk pages (dark scheme) (1223.9286ms)
+  ℹ /kk/: region (moderate) x1: .draft-banner
+  ℹ /kk/education/: region (moderate) x1: .draft-banner
+  ℹ /kk/projects/: region (moderate) x1: .draft-banner
+  ℹ /kk/activities/: region (moderate) x1: .draft-banner
+  ℹ /kk/plans/: region (moderate) x1: .draft-banner
+  ℹ /kk/contact/: region (moderate) x1: .draft-banner
+  ℹ /kk/no-such-page/: region (moderate) x1: .draft-banner
+  ✔ NFR-03: axe-core finds no serious or critical violation on the ru pages (dark scheme) (1120.308ms)
+  ℹ /ru/: region (moderate) x1: .draft-banner
+  ℹ /ru/education/: region (moderate) x1: .draft-banner
+  ℹ /ru/projects/: region (moderate) x1: .draft-banner
+  ℹ /ru/activities/: region (moderate) x1: .draft-banner
+  ℹ /ru/plans/: region (moderate) x1: .draft-banner
+  ℹ /ru/contact/: region (moderate) x1: .draft-banner
+  ℹ /ru/no-such-page/: region (moderate) x1: .draft-banner
+  ✔ NFR-03: axe-core finds no serious or critical violation on the en pages (dark scheme) (1066.0829ms)
+  ℹ /en/: region (moderate) x1: .draft-banner
+  ℹ /en/education/: region (moderate) x1: .draft-banner
+  ℹ /en/projects/: region (moderate) x1: .draft-banner
+  ℹ /en/activities/: region (moderate) x1: .draft-banner
+  ℹ /en/plans/: region (moderate) x1: .draft-banner
+  ℹ /en/contact/: region (moderate) x1: .draft-banner
+  ℹ /en/no-such-page/: region (moderate) x1: .draft-banner
+  ✔ NFR-03: axe-core finds no serious or critical violation on the trilingual root pages (dark scheme) (451.6687ms)
+  ℹ /: region (moderate) x1: p
+  ℹ /no-such-page: region (moderate) x1: .draft-banner
+  ✔ NFR-03 AC-09: axe-core finds no serious or critical violation on the contact form showing errors (kk, ru, en) (728.6471ms)
+  ℹ /kk/contact/: region (moderate) x1: .draft-banner
+  ℹ /ru/contact/: region (moderate) x1: .draft-banner
+  ℹ /en/contact/: region (moderate) x1: .draft-banner
+✔ accessibility with axe-core (NFR-03) (10081.5998ms)
+# browser: Edg/158.0.4370.45 (headless), site: http://127.0.0.1:52546 (local dist/, draft build)
+▶ contact form (AC-09, AC-10)
+  ✔ AC-09 NFR-09: on /kk/contact/ empty and too short input shows localized, linked errors and does not navigate (1317.7137ms)
+  ✖ AC-10 NFR-05: on /kk/contact/ valid input opens a mailto: URL addressed only to the contact address (C-25) (632.9133ms)
+  ✔ AC-09 NFR-09: on /ru/contact/ empty and too short input shows localized, linked errors and does not navigate (635.9447ms)
+  ✖ AC-10 NFR-05: on /ru/contact/ valid input opens a mailto: URL addressed only to the contact address (C-25) (606.5979ms)
+  ✔ AC-09 NFR-09: on /en/contact/ empty and too short input shows localized, linked errors and does not navigate (576.5889ms)
+  ✖ AC-10 NFR-05: on /en/contact/ valid input opens a mailto: URL addressed only to the contact address (C-25) (575.0302ms)
+✖ contact form (AC-09, AC-10) (4822.9818ms)
+▶ without JavaScript (AC-11)
+  ✖ AC-11 FR-11: on /kk/contact/ without JavaScript the address is shown as text and mailto: link next to GitHub (262.6554ms)
+  ✖ AC-11 FR-11: on /ru/contact/ without JavaScript the address is shown as text and mailto: link next to GitHub (226.4888ms)
+  ✖ AC-11 FR-11: on /en/contact/ without JavaScript the address is shown as text and mailto: link next to GitHub (196.8787ms)
+✖ without JavaScript (AC-11) (686.5303ms)
+# browser: Edg/158.0.4370.45 (headless), site: http://127.0.0.1:52568 (local dist/, draft build)
+▶ keyboard (AC-16)
+  ✔ AC-16: on every page the first Tab focuses a visible skip link, and Enter moves focus to main (1686.3746ms)
+  ✔ AC-16 NFR-03: Tab reaches the switcher and the six navigation links in order with a visible focus indicator (520.6709ms)
+✔ keyboard (AC-16) (2707.6495ms)
+▶ mobile menu at 360 px (AC-17)
+  ✔ AC-17 FR-04: on /kk/ the menu button toggles aria-expanded and shows six links of at least 24x24 px (467.883ms)
+  ✔ AC-17 FR-04: on /ru/projects/ the menu button toggles aria-expanded and shows six links of at least 24x24 px (442.1143ms)
+  ✔ AC-17 FR-04: on /en/contact/ the menu button toggles aria-expanded and shows six links of at least 24x24 px (407.2646ms)
+  ✔ FR-04 NFR-08: without JavaScript at 360 px the six links stay visible and the menu button stays hidden (289.6672ms)
+✔ mobile menu at 360 px (AC-17) (1607.465ms)
+# browser: Edg/158.0.4370.45 (headless), site: http://127.0.0.1:52589 (local dist/, draft build)
+▶ language choice (AC-01, AC-02, AC-03)
+  ✔ AC-01 FR-01: without a stored choice / shows the chooser, and "Қазақша" opens /kk/ in Kazakh (428.3868ms)
+  ✔ AC-02 FR-02: on /ru/projects/ the switcher link "English" opens /en/projects/ marked as current (432.5478ms)
+  ✔ AC-03 FR-03: a remembered language forwards / to its home page; an invalid value is removed and the chooser shown (463.3412ms)
+  ✔ AC-03 FR-03 NFR-04: opening language URLs directly stores nothing (364.4664ms)
+✔ language choice (AC-01, AC-02, AC-03) (2109.7517ms)
+▶ privacy link (AC-12)
+  ✔ AC-12 FR-12: the footer privacy link opens the statement in kk from every kk page (1872.1127ms)
+  ✔ AC-12 FR-12: the footer privacy link opens the statement in ru from every ru page (1869.52ms)
+  ✔ AC-12 FR-12: the footer privacy link opens the statement in en from every en page (1773.696ms)
+  ✔ AC-12 FR-12: the root pages offer a privacy link per language that opens the statement in that language (1824.4768ms)
+✔ privacy link (AC-12) (7340.2618ms)
+▶ 404 pages (AC-14, AC-15)
+  ✔ AC-14 FR-13: /kk/no-such-page/ returns 404 with the kk 404 page, home link, navigation and switcher (263.9607ms)
+  ✔ AC-14 FR-13: /ru/no-such-page/ returns 404 with the ru 404 page, home link, navigation and switcher (262.5045ms)
+  ✔ AC-14 FR-13: /en/no-such-page/ returns 404 with the en 404 page, home link, navigation and switcher (239.1231ms)
+  ✔ AC-15 FR-13: /no-such-page returns 404 with links to /kk/, /ru/ and /en/, each labelled in its own language (277.448ms)
+✔ 404 pages (AC-14, AC-15) (1043.4257ms)
+# browser: Edg/158.0.4370.45 (headless), site: http://127.0.0.1:52629 (local dist/, draft build)
+▶ responsive layout (NFR-01)
+  ✔ NFR-01: no horizontal scrolling at 320 px on all 23 pages (2056.6832ms)
+  ✔ NFR-01: no horizontal scrolling at 375 px on all 23 pages (1376.0746ms)
+  ✔ NFR-01: no horizontal scrolling at 768 px on all 23 pages (1186.6212ms)
+  ✔ NFR-01: no horizontal scrolling at 1280 px on all 23 pages (1194.1029ms)
+  ✔ NFR-01: no horizontal scrolling at 1920 px on all 23 pages (1194.0376ms)
+✔ responsive layout (NFR-01) (7457.1747ms)
+# browser: Edg/158.0.4370.45 (headless), site: http://127.0.0.1:52650 (local dist/, draft build)
+▶ privacy during a full visit (AC-13, NFR-04)
+  ✔ AC-13 NFR-04: no page or script sets a cookie (1.2845ms)
+  ✔ AC-13 NFR-04 CON-04: every request goes to the site itself (no other origin) (0.6245ms)
+  ✔ AC-13 NFR-04 FR-03: localStorage holds at most one key, preferredLang, with kk, ru or en; sessionStorage is empty (0.3594ms)
+  ✔ AC-10 AC-13: the contact form composed a mailto: URL and sent nothing to the server (0.2688ms)
+✔ privacy during a full visit (AC-13, NFR-04) (2336.3481ms)
+ℹ tests 45
+ℹ suites 10
+ℹ pass 39
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43423.8736
+
+✖ failing tests:
+
+test at tests\browser\contact.test.mjs:107:5
+✖ AC-10 NFR-05: on /kk/contact/ valid input opens a mailto: URL addressed only to the contact address (C-25) (632.9133ms)
+  AssertionError [ERR_ASSERTION]: C-25 is "missing" with no address in content/profile.json, so the form has no recipient: mailto:?subject=%D0%96%D0%BE%D0%B1%D0%B0%3A%20Test%20Visitor...
+      at file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:134:16
+      at async withPage (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/helpers/browser-suite.mjs:32:12)
+      at async TestContext.<anonymous> (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:108:7)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\browser\contact.test.mjs:107:5
+✖ AC-10 NFR-05: on /ru/contact/ valid input opens a mailto: URL addressed only to the contact address (C-25) (606.5979ms)
+  AssertionError [ERR_ASSERTION]: C-25 is "missing" with no address in content/profile.json, so the form has no recipient: mailto:?subject=%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82%3A%20%D...
+      at file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:134:16
+      at async withPage (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/helpers/browser-suite.mjs:32:12)
+      at async TestContext.<anonymous> (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:108:7)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\browser\contact.test.mjs:107:5
+✖ AC-10 NFR-05: on /en/contact/ valid input opens a mailto: URL addressed only to the contact address (C-25) (575.0302ms)
+  AssertionError [ERR_ASSERTION]: C-25 is "missing" with no address in content/profile.json, so the form has no recipient: mailto:?subject=A%20project%3A%20message%20from%20Test%20Vis...
+      at file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:134:16
+      at async withPage (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/helpers/browser-suite.mjs:32:12)
+      at async TestContext.<anonymous> (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:108:7)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\browser\contact.test.mjs:147:5
+✖ AC-11 FR-11: on /kk/contact/ without JavaScript the address is shown as text and mailto: link next to GitHub (262.6554ms)
+  AssertionError [ERR_ASSERTION]: no mailto: link in the contact details; shown values: ["C-25","github.com/Daruly (сыртқы сайт)"] (C-25 is "missing")
+      at withPage.javascript (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:169:18)
+      at async withPage (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/helpers/browser-suite.mjs:32:12)
+      at async TestContext.<anonymous> (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:148:7)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1619:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\browser\contact.test.mjs:147:5
+✖ AC-11 FR-11: on /ru/contact/ without JavaScript the address is shown as text and mailto: link next to GitHub (226.4888ms)
+  AssertionError [ERR_ASSERTION]: no mailto: link in the contact details; shown values: ["C-25","github.com/Daruly (внешний сайт)"] (C-25 is "missing")
+      at withPage.javascript (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:169:18)
+      at async withPage (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/helpers/browser-suite.mjs:32:12)
+      at async TestContext.<anonymous> (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:148:7)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\browser\contact.test.mjs:147:5
+✖ AC-11 FR-11: on /en/contact/ without JavaScript the address is shown as text and mailto: link next to GitHub (196.8787ms)
+  AssertionError [ERR_ASSERTION]: no mailto: link in the contact details; shown values: ["C-25","github.com/Daruly (external website)"] (C-25 is "missing")
+      at withPage.javascript (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:169:18)
+      at async withPage (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/helpers/browser-suite.mjs:32:12)
+      at async TestContext.<anonymous> (file:///C:/DDisk/Programming/Codes/tsis01-personal-site/tests/browser/contact.test.mjs:148:7)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

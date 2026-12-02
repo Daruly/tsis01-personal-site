@@ -12,8 +12,8 @@
     "build": "node src/build.mjs",
     "build:release": "node src/build.mjs --release",
     "serve": "node src/serve.mjs",
-    "test": "node --test tests/unit/",
-    "test:browser": "node --test tests/browser/"
+    "test": "node --test --test-reporter=spec \"tests/unit/*.test.mjs\"",
+    "test:browser": "node --test --test-reporter=spec --test-concurrency=1 --test-timeout=180000 \"tests/browser/*.test.mjs\""
   },
   "devDependencies": {
     "axe-core": "4.14.1",
