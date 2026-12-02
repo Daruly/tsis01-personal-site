@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 1960" width="360" height="1960" role="img" aria-labelledby="title desc">
+  <title id="title">Wireframe: Contact, mobile 360 px, after an invalid submit</title>
+  <desc id="desc">Low-fidelity layout of the English Contact page at 360 px with JavaScript on: switcher strip, bar with site name and menu button, heading, direct contact details with e-mail and GitHub, the contact form showing errors on name and message, the send button, the status region, the privacy statement and the footer.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; fill: #2b2b2b; font-size: 15px; }
+    .canvas { fill: #ffffff; stroke: #4a4a4a; stroke-width: 2; }
+    .strip { fill: #ececec; }
+    .soft { fill: #f4f4f4; stroke: #b0b0b0; stroke-width: 1; }
+    .bar { fill: #cfcfcf; }
+    .btn { fill: #8f8f8f; }
+    .btn-text { fill: #ffffff; font-weight: 700; }
+    .outline { fill: #ffffff; stroke: #5a5a5a; stroke-width: 1.5; }
+    .field { fill: #ffffff; stroke: #7a7a7a; stroke-width: 1; }
+    .invalid { fill: #ffffff; stroke: #2b2b2b; stroke-width: 3; }
+    .dashed { fill: #ffffff; stroke: #7a7a7a; stroke-width: 1; stroke-dasharray: 6 4; }
+    .rule { stroke: #a0a0a0; stroke-width: 1; }
+    .icon { stroke: #2b2b2b; stroke-width: 2; stroke-linecap: round; fill: none; }
+    .radio { fill: #ffffff; stroke: #5a5a5a; stroke-width: 1.5; }
+    .mark { fill: #4a4a4a; }
+    .uline { stroke: #4a4a4a; stroke-width: 1; }
+    .h1 { font-size: 28px; font-weight: 700; }
+    .h2 { font-size: 20px; font-weight: 700; }
+    .name { font-size: 18px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 700; }
+    .small { font-size: 12px; fill: #555555; }
+    .err { font-size: 13px; font-weight: 700; fill: #2b2b2b; }
+    .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11px; fill: #555555; }
+    .note { font-size: 12px; fill: #7a4600; font-style: italic; }
+    .notebox { fill: #fff6e5; stroke: #d9a65c; stroke-width: 1; stroke-dasharray: 4 3; }
+    .caption { font-size: 12px; fill: #555555; }
+  </style>
+
+  <rect class="canvas" x="1" y="1" width="358" height="1918"/>
+
+  <!-- Language switcher strip -->
+  <rect class="strip" x="2" y="2" width="356" height="46"/>
+  <text x="16" y="31" lang="kk">Қазақша</text>
+  <text x="126" y="31" lang="ru">Русский</text>
+  <text x="236" y="31" lang="en" font-weight="700">English</text>
+  <rect class="mark" x="236" y="38" width="54" height="3"/>
+
+  <!-- Bar: site name + menu button -->
+  <text class="name" x="16" y="88">[C-01] site.name</text>
+  <rect class="outline" x="236" y="58" width="108" height="44" rx="4"/>
+  <line class="icon" x1="250" y1="72" x2="268" y2="72"/>
+  <line class="icon" x1="250" y1="80" x2="268" y2="80"/>
+  <line class="icon" x1="250" y1="88" x2="268" y2="88"/>
+  <text x="278" y="86" font-weight="700">Menu</text>
+  <line class="rule" x1="2" y1="112" x2="358" y2="112"/>
+
+  <!-- Heading and intro -->
+  <text class="h1" x="16" y="160">Contact</text>
+  <text class="mono" x="140" y="160">h1 contact.heading</text>
+  <rect class="bar" x="16" y="180" width="328" height="10"/>
+  <rect class="bar" x="16" y="198" width="240" height="10"/>
+  <text class="mono" x="16" y="226">contact.intro</text>
+
+  <!-- Direct contact: visible with or without JavaScript -->
+  <rect class="soft" x="16" y="242" width="328" height="160" rx="4"/>
+  <rect class="icon" x="30" y="260" width="20" height="14"/>
+  <polyline class="icon" points="30,260 40,268 50,260"/>
+  <text class="label" x="60" y="273">contact.email.label</text>
+  <text x="30" y="302">[C-25 address]</text>
+  <line class="uline" x1="30" y1="307" x2="134" y2="307"/>
+  <text class="mono" x="146" y="302">text + mailto: link</text>
+  <text x="30" y="346">GitHub ↗</text>
+  <line class="uline" x1="30" y1="351" x2="96" y2="351"/>
+  <text class="mono" x="30" y="372">github.com/Daruly (C-26)</text>
+  <rect class="dashed" x="226" y="326" width="106" height="44" rx="4"/>
+  <text class="small" x="240" y="346">Copy address</text>
+  <text class="mono" x="240" y="362">B-26, Could</text>
+  <text class="mono" x="30" y="392">LinkedIn, Telegram only if confirmed</text>
+
+  <rect class="notebox" x="16" y="418" width="328" height="44"/>
+  <text class="note" x="28" y="436">The form is hidden without JavaScript (FR-10);</text>
+  <text class="note" x="28" y="452">the address above stays visible (FR-11, AC-11).</text>
+
+  <!-- Contact form -->
+  <text class="h2" x="16" y="500">Message form</text>
+  <text class="mono" x="170" y="500">h2 form.heading</text>
+  <rect class="bar" x="16" y="514" width="328" height="10"/>
+  <rect class="bar" x="16" y="532" width="270" height="10"/>
+  <text class="mono" x="16" y="560">form.note: opens your mail program</text>
+
+  <!-- Status region after the invalid submit -->
+  <rect class="invalid" x="16" y="576" width="328" height="44" rx="4"/>
+  <text class="err" x="30" y="603">! form.validation.fixErrors</text>
+  <text class="mono" x="16" y="638">status region, role="status"</text>
+
+  <!-- Name -->
+  <text class="label" x="16" y="672">Name</text>
+  <text class="small" x="16" y="690">form.name.hint: 2 to 80 characters</text>
+  <rect class="invalid" x="16" y="700" width="328" height="44" rx="4"/>
+  <rect class="mark" x="26" y="712" width="2" height="20"/>
+  <text class="err" x="16" y="766">! form.validation.required</text>
+  <text class="mono" x="16" y="784">aria-invalid, aria-describedby, focus here</text>
+
+  <!-- Topic -->
+  <rect class="soft" x="16" y="802" width="328" height="160" rx="4"/>
+  <text class="label" x="30" y="828">Topic</text>
+  <text class="mono" x="86" y="828">fieldset + legend</text>
+  <circle class="radio" cx="40" cy="858" r="9"/>
+  <circle class="mark" cx="40" cy="858" r="4"/>
+  <text x="58" y="863">Study</text>
+  <circle class="radio" cx="40" cy="898" r="9"/>
+  <text x="58" y="903">Project</text>
+  <circle class="radio" cx="40" cy="938" r="9"/>
+  <text x="58" y="943">Other</text>
+  <text class="mono" x="160" y="903">form.topic.options</text>
+
+  <!-- Message -->
+  <text class="label" x="16" y="994">Message</text>
+  <text class="small" x="16" y="1012">form.message.hint: 10 to 1000 characters</text>
+  <rect class="invalid" x="16" y="1022" width="328" height="140" rx="4"/>
+  <rect class="bar" x="28" y="1036" width="48" height="10"/>
+  <text class="err" x="16" y="1184">! form.validation.tooShort</text>
+
+  <!-- Send -->
+  <rect class="btn" x="16" y="1204" width="328" height="48" rx="4"/>
+  <text class="btn-text" x="158" y="1234">Send</text>
+  <text class="mono" x="16" y="1272">form.submit; novalidate, no server request</text>
+
+  <rect class="dashed" x="16" y="1286" width="328" height="60" rx="4"/>
+  <text class="small" x="28" y="1310">After a valid submit: form.status.opened,</text>
+  <text class="small" x="28" y="1330">with the visible address as the fallback.</text>
+
+  <!-- Privacy statement -->
+  <line class="rule" x1="16" y1="1376" x2="344" y2="1376"/>
+  <text class="h2" x="16" y="1414">Privacy</text>
+  <text class="mono" x="110" y="1414">section id="privacy"</text>
+  <circle class="mark" cx="22" cy="1440" r="3"/>
+  <rect class="bar" x="32" y="1435" width="300" height="10"/>
+  <circle class="mark" cx="22" cy="1466" r="3"/>
+  <rect class="bar" x="32" y="1461" width="280" height="10"/>
+  <circle class="mark" cx="22" cy="1492" r="3"/>
+  <rect class="bar" x="32" y="1487" width="310" height="10"/>
+  <circle class="mark" cx="22" cy="1518" r="3"/>
+  <rect class="bar" x="32" y="1513" width="260" height="10"/>
+  <circle class="mark" cx="22" cy="1544" r="3"/>
+  <rect class="bar" x="32" y="1539" width="300" height="10"/>
+  <circle class="mark" cx="22" cy="1570" r="3"/>
+  <rect class="bar" x="32" y="1565" width="220" height="10"/>
+  <circle class="mark" cx="22" cy="1596" r="3"/>
+  <rect class="bar" x="32" y="1591" width="180" height="10"/>
+  <text class="mono" x="16" y="1624">privacy.items: 7 points, about 120 words</text>
+  <text class="small" x="16" y="1648">privacy.updated: site.lastUpdated</text>
+  <text x="16" y="1678">InfinityFree privacy policy ↗</text>
+  <line class="uline" x1="16" y1="1683" x2="214" y2="1683"/>
+
+  <!-- Footer -->
+  <rect class="strip" x="2" y="1710" width="356" height="208"/>
+  <line class="rule" x1="2" y1="1710" x2="358" y2="1710"/>
+  <text x="16" y="1750">Contact</text>
+  <line class="uline" x1="16" y1="1755" x2="70" y2="1755"/>
+  <text x="16" y="1794">Privacy</text>
+  <line class="uline" x1="16" y1="1799" x2="68" y2="1799"/>
+  <text x="16" y="1838">GitHub ↗</text>
+  <line class="uline" x1="16" y1="1843" x2="82" y2="1843"/>
+  <text x="16" y="1880">© [C-01] footer.copyright</text>
+  <text class="small" x="16" y="1902">footer.license</text>
+
+  <text class="caption" x="16" y="1944">Contact, 360 px, en, JS on, after an invalid submit.</text>
+</svg>

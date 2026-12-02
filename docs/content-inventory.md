@@ -147,7 +147,7 @@ All assets are made for this site; nothing third-party is shipped.
 | Language flags | not used | - | - | - | languages are not countries |
 | Certificates and other documents | not published | - | - | - | excluded by the brief |
 
-**License note:** `LICENSE` covers `src/`, `assets/js/`, `assets/css/`, `tests/` and build scripts (MIT), and `content/` and photographs (all rights reserved). `assets/icons/` is not named. The student decides which applies and records it in `LICENSE` and `README.md`.
+**License note:** `LICENSE` covers `src/`, `assets/js/`, `assets/css/`, `tests/` and build scripts (MIT), and `content/` and photographs (all rights reserved). `assets/icons/` (self-made SVG icons) is named explicitly as MIT since commit after E2.
 
 External links (links only, no embeds; the target site's own terms and privacy policy apply after the click):
 

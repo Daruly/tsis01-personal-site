@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 880" width="1280" height="880" role="img" aria-labelledby="title desc">
+  <title id="title">Wireframe: Home, desktop 1280 px</title>
+  <desc id="desc">Low-fidelity layout of the English Home page: language switcher strip, header with site name and navigation, page heading, introduction, call-to-action links, a ledger section with the heading in the left column, and the footer with contact, privacy and GitHub links.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; fill: #2b2b2b; font-size: 15px; }
+    .canvas { fill: #ffffff; stroke: #4a4a4a; stroke-width: 2; }
+    .strip { fill: #ececec; }
+    .soft { fill: #f4f4f4; stroke: #b0b0b0; stroke-width: 1; }
+    .bar { fill: #cfcfcf; }
+    .btn { fill: #8f8f8f; }
+    .btn-text { fill: #ffffff; font-weight: 700; }
+    .outline { fill: #ffffff; stroke: #5a5a5a; stroke-width: 1.5; }
+    .dashed { fill: #ffffff; stroke: #7a7a7a; stroke-width: 1; stroke-dasharray: 6 4; }
+    .rule { stroke: #a0a0a0; stroke-width: 1; }
+    .mark { fill: #4a4a4a; }
+    .uline { stroke: #4a4a4a; stroke-width: 1; }
+    .h1 { font-size: 38px; font-weight: 700; }
+    .h2 { font-size: 22px; font-weight: 700; }
+    .name { font-size: 21px; font-weight: 700; }
+    .small { font-size: 12px; fill: #555555; }
+    .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; fill: #555555; }
+    .note { font-size: 12px; fill: #7a4600; font-style: italic; }
+    .notebox { fill: #fff6e5; stroke: #d9a65c; stroke-width: 1; stroke-dasharray: 4 3; }
+    .caption { font-size: 13px; fill: #555555; }
+  </style>
+
+  <rect class="canvas" x="1" y="1" width="1278" height="838"/>
+
+  <!-- Language switcher strip -->
+  <rect class="strip" x="2" y="2" width="1276" height="38"/>
+  <rect class="dashed" x="16" y="7" width="268" height="27"/>
+  <text class="small" x="26" y="25">Skip to main content (visible on focus)</text>
+  <text class="note" x="700" y="25">Switcher: endonyms, same page, no flags</text>
+  <text x="1000" y="26" lang="kk">Қазақша</text>
+  <text x="1082" y="26" lang="ru">Русский</text>
+  <text x="1162" y="26" lang="en" font-weight="700">English</text>
+  <rect class="mark" x="1162" y="32" width="52" height="3"/>
+
+  <!-- Header bar: site name + main navigation -->
+  <text class="name" x="64" y="82">[C-01] site.name</text>
+  <text class="mono" x="64" y="102">link to /en/</text>
+  <text x="726" y="82" font-weight="700">Home</text>
+  <rect class="mark" x="726" y="92" width="42" height="3"/>
+  <text x="798" y="82">Education</text>
+  <text x="900" y="82">Projects</text>
+  <text x="992" y="82">Activities</text>
+  <text x="1092" y="82">Plans</text>
+  <text x="1162" y="82">Contact</text>
+  <text class="mono" x="726" y="106">nav: aria-current="page" on Home</text>
+  <line class="rule" x1="2" y1="116" x2="1278" y2="116"/>
+
+  <!-- Page heading and introduction -->
+  <text class="h1" x="64" y="186">[C-01] home.heading</text>
+  <rect class="bar" x="64" y="214" width="680" height="11"/>
+  <rect class="bar" x="64" y="236" width="660" height="11"/>
+  <rect class="bar" x="64" y="258" width="430" height="11"/>
+  <text class="mono" x="64" y="292">home.intro: C-01, C-02 (KBTU, Almaty), C-03</text>
+
+  <!-- Calls to action -->
+  <rect class="btn" x="64" y="314" width="176" height="46" rx="4"/>
+  <text class="btn-text" x="88" y="343">Projects →</text>
+  <rect class="outline" x="256" y="314" width="176" height="46" rx="4"/>
+  <text x="280" y="343" font-weight="700">Contact →</text>
+  <text class="mono" x="64" y="382">home.cta.projects, home.cta.contact</text>
+
+  <!-- Photo note -->
+  <rect class="notebox" x="880" y="150" width="336" height="64"/>
+  <text class="note" x="896" y="176">No photo and no placeholder image</text>
+  <text class="note" x="896" y="198">while C-27 is not confirmed (FR-05, AC-04)</text>
+
+  <!-- Ledger section -->
+  <line class="rule" x1="64" y1="414" x2="1216" y2="414"/>
+  <line class="rule" x1="288" y1="430" x2="288" y2="600"/>
+  <text class="h2" x="64" y="460">Focus</text>
+  <text class="mono" x="64" y="482">h2 home.focusHeading</text>
+  <rect class="bar" x="320" y="446" width="640" height="11"/>
+  <rect class="bar" x="320" y="468" width="610" height="11"/>
+  <rect class="bar" x="320" y="490" width="380" height="11"/>
+  <text class="mono" x="320" y="526">home.focus: C-08, C-20 (other facts only when confirmed)</text>
+  <rect class="notebox" x="1000" y="440" width="216" height="86"/>
+  <text class="note" x="1014" y="464">Ledger layout from 64em:</text>
+  <text class="note" x="1014" y="484">h2 in the left column,</text>
+  <text class="note" x="1014" y="504">thin rule, text max 68ch</text>
+
+  <!-- Footer -->
+  <rect class="strip" x="2" y="660" width="1276" height="178"/>
+  <line class="rule" x1="2" y1="660" x2="1278" y2="660"/>
+  <text x="64" y="706">© [C-01] footer.copyright</text>
+  <text class="small" x="64" y="732">footer.license: code MIT, text all rights reserved</text>
+  <text x="986" y="706">Contact</text>
+  <line class="uline" x1="986" y1="711" x2="1040" y2="711"/>
+  <text x="1064" y="706">Privacy</text>
+  <line class="uline" x1="1064" y1="711" x2="1116" y2="711"/>
+  <text x="1140" y="706">GitHub ↗</text>
+  <line class="uline" x1="1140" y1="711" x2="1206" y2="711"/>
+  <text class="mono" x="986" y="732">Privacy -> /en/contact/#privacy</text>
+  <text class="mono" x="986" y="752">GitHub: C-26, external link</text>
+
+  <text class="caption" x="16" y="866">Home, desktop 1280 px, en shown (kk and ru share the layout). Header is static, not sticky. Grey bars = text from content/en.json.</text>
+</svg>

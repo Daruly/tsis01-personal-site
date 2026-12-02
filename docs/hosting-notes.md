@@ -15,6 +15,16 @@ A web-research agent collected these facts. Most come from InfinityFree's offici
 | DNS | A new subdomain can take minutes or longer to resolve, depending on the visitor's DNS resolver. | forum t/49235 |
 | Account security | The client area supports authenticator-app 2FA with recovery codes. Lost 2FA is not reset by support. | forum t/118282 (2026-04) |
 
+## Official HTTPS redirect for `htdocs/.htaccess` (forum t/49322)
+
+```apache
+RewriteEngine On
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:CF-Visitor} !{"scheme":"https"}
+RewriteRule (.*) https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+```
+
 ## Consequences for this project
 
 - Validate HTML and run link and accessibility checks on the **local build**. On the deployed site, check through a real (headless) browser only. If even that is blocked, check manually.

@@ -1,0 +1,59 @@
+sequenceDiagram
+    %% Language memory, language switching and the mailto contact flow.
+    %% Requirements: FR-01, FR-02, FR-03, FR-10, FR-11, AC-02, AC-03, AC-09, AC-10. Design: docs/design.md sections 5 and 7.3.
+    autonumber
+    actor V as Visitor
+    participant B as Browser
+    participant JS as Page scripts root.js, site.js, contact.js
+    participant LS as localStorage
+    participant H as InfinityFree host - Apache
+    participant M as Visitor mail program
+
+    Note over V,LS: An earlier visit stored preferredLang = ru after a click on Русский
+
+    V->>B: Open https://origin/
+    B->>H: GET /
+    H-->>B: 200 index.html - root chooser in kk, ru, en
+    B->>JS: Run root.js in head before first paint
+    JS->>LS: getItem preferredLang inside try-catch
+    LS-->>JS: ru
+    alt value is exactly kk, ru or en
+        JS->>B: location.replace /ru/
+        B->>H: GET /ru/
+        H-->>B: 200 ru/index.html - lang ru
+    else value invalid, missing or storage blocked
+        JS->>LS: removeItem preferredLang if the value is invalid
+        B-->>V: Chooser stays visible with three endonym links
+    end
+
+    V->>B: Select Projects in the navigation
+    B->>H: GET /ru/projects/
+    H-->>B: 200 ru/projects/index.html
+
+    V->>B: Select English in the language switcher
+    B->>JS: click on link with data-lang en
+    JS->>LS: setItem preferredLang = en, no preventDefault
+    B->>H: GET /en/projects/
+    H-->>B: 200 en/projects/index.html
+    B-->>V: Same page in English, switcher marks English with aria-current
+
+    V->>B: Select Contact in the navigation
+    B->>H: GET /en/contact/
+    H-->>B: 200 en/contact/index.html with hidden form and visible address
+    B->>JS: Run contact.js module
+    JS->>B: Remove hidden from the form
+
+    V->>B: Submit with empty name and a 5-character message
+    B->>JS: submit event
+    JS->>JS: preventDefault, validate - name required, message too short
+    JS-->>V: Error texts in English via aria-describedby, fixErrors in status region, focus on name
+    Note over B,H: No navigation and no request to the host
+
+    V->>B: Correct name and message, choose a topic, submit again
+    B->>JS: submit event
+    JS->>JS: validate OK, buildMailto with percent-encoded subject and body
+    JS->>B: location.href = mailto:C-25 address?subject=...&body=...
+    B->>M: Operating system hands the mailto URL to the mail program
+    M-->>V: New message draft to the C-25 address only
+    JS-->>V: Status message form.status.opened with the visible address as fallback
+    Note over M,V: Nothing is sent until the visitor presses Send in the mail program

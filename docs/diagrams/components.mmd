@@ -1,0 +1,65 @@
+flowchart LR
+    %% Build-time and run-time components. Design: docs/design.md sections 2, 3, 6 and 7.
+
+    subgraph BUILD["Build time - student machine, Node.js 22+, no dependencies"]
+        direction TB
+        profile[("content/profile.json - facts C-01..C-27, status, URLs, tech names, blocks, lists")]
+        langs[("content/kk.json, ru.json, en.json - all human-language text, identical keys")]
+        assetsSrc[("assets/ - site.css, boot.js, root.js, site.js, contact.js, icons")]
+        content["src/content.mjs - load, schema and key parity"]
+        facts["src/facts.mjs - fact registry, draft or release policy"]
+        templates["src/layout.mjs, components.mjs, pages - template functions"]
+        html["src/html.mjs - escaping tagged template"]
+        build["src/build.mjs - build script, npm run build"]
+        gate{"src/gate.mjs - release gate, npm run build:release"}
+        serverFiles["src/server-files.mjs - .htaccess, robots.txt, sitemap.xml"]
+        report["src/report.mjs - size budget"]
+        failed(["Exit code 1, problem list, dist removed"])
+        dist[("dist/ - 23 HTML pages, assets, .htaccess files")]
+
+        profile --> content
+        langs --> content
+        profile --> facts
+        content --> build
+        facts --> build
+        templates --> build
+        html --> templates
+        assetsSrc --> build
+        build --> gate
+        report --> gate
+        gate -->|"draft build: unverified blocks marked"| dist
+        gate -->|"release build: all checks pass"| dist
+        gate -.->|"release build: any problem"| failed
+        serverFiles --> dist
+    end
+
+    subgraph HOST["InfinityFree host"]
+        direction TB
+        challenge["Security system - JS challenge, __test cookie for non-verified clients"]
+        apache["Apache serving htdocs/"]
+        htaccess["htdocs/.htaccess and kk, ru, en .htaccess - HTTPS 301, ErrorDocument 404, security headers, caching"]
+        challenge --> apache
+        htaccess --> apache
+    end
+
+    subgraph RUNTIME["Run time - visitor's browser only"]
+        direction TB
+        page["Static HTML page - CSP meta, lang, hreflang alternates"]
+        boot["boot.js - js class before paint, menu button"]
+        root["root.js - forward from / to stored language"]
+        site["site.js - remember language on link click"]
+        contact["contact.js - reveal form, validate, buildMailto, status"]
+        storage[("localStorage - preferredLang = kk, ru or en")]
+        mail["Visitor's mail program"]
+
+        page --> boot
+        page --> root
+        page --> site
+        page --> contact
+        root -->|"read"| storage
+        site -->|"write"| storage
+        contact -->|"mailto URL"| mail
+    end
+
+    dist -->|"upload by the student - File Manager or FTP over TLS"| apache
+    apache -->|"HTTPS response"| page

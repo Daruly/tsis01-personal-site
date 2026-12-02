@@ -1,0 +1,50 @@
+flowchart LR
+    %% Use cases by actor. IDs in labels refer to docs/requirements.md.
+
+    visitor(("Visitor"))
+    reviewer(("Recruiter or teacher"))
+    student(("Student maintainer"))
+    mailp(("Visitor's mail program"))
+    host(("InfinityFree host"))
+
+    reviewer -.->|"is a"| visitor
+
+    subgraph SITE["Personal website kk, ru, en"]
+        direction TB
+        uc1(["UC-01 Choose a language on / and have it remembered - US-01, FR-01, FR-03"])
+        uc2(["UC-02 Switch language on any page, same page kept - US-01, FR-02"])
+        uc3(["UC-03 Navigate the six main pages by mouse, keyboard or phone - US-08, FR-04"])
+        uc4(["UC-04 Read Home, Education, Activities and Plans - US-02, US-03, US-04"])
+        uc5(["UC-05 Prepare a message in the own mail program - US-05, FR-10, FR-11"])
+        uc6(["UC-06 Read what the site stores - US-06, FR-12"])
+        uc7(["UC-07 Recover from a broken link - US-07, FR-13"])
+        uc8(["UC-08 Check projects and open a public repository - US-02, FR-07"])
+        uc9(["UC-09 Check required content, HTTPS and page metadata - US-03, US-10, FR-14"])
+    end
+
+    subgraph MAINT["Repository and build"]
+        direction TB
+        uc10(["UC-10 Edit text and fact status in content files - US-09, NFR-07"])
+        uc11(["UC-11 Build a draft and review unverified markers - FR-15, AC-19"])
+        uc12(["UC-12 Run the release gate - FR-16, AC-18, AC-20"])
+        uc13(["UC-13 Upload the release and verify the deployed site - NFR-05, NFR-10"])
+    end
+
+    visitor --> uc1
+    visitor --> uc2
+    visitor --> uc3
+    visitor --> uc4
+    visitor --> uc5
+    visitor --> uc6
+    visitor --> uc7
+    reviewer --> uc8
+    reviewer --> uc9
+
+    student --> uc10
+    student --> uc11
+    student --> uc12
+    student --> uc13
+
+    uc5 -.->|"opens"| mailp
+    uc13 -.->|"File Manager or FTP over TLS"| host
+    uc13 -.->|"requires a passing"| uc12
