@@ -350,7 +350,16 @@ export class Page {
 
   /** Real mouse click (trusted event, counts as user activation) on the element's centre. */
   async click(selector) {
-    const box = await this.box(selector);
+    // The site uses `scroll-behavior: smooth`, so a focus change (e.g. the form moving focus to
+    // the first invalid field) can still be scrolling the page when the next click is computed.
+    // Wait until two measurements agree, so the pointer lands on the element and not beside it.
+    let box = await this.box(selector);
+    for (let i = 0; i < 20 && box; i++) {
+      await delay(50);
+      const next = await this.box(selector);
+      if (next && next.x === box.x && next.y === box.y) break;
+      box = next;
+    }
     if (!box) throw new Error(`No element matches ${selector}`);
     if (box.width === 0 || box.height === 0) throw new Error(`Element ${selector} is not visible`);
     const at = { x: box.x, y: box.y };
