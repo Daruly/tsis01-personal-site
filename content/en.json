@@ -116,7 +116,7 @@
   },
   "home": {
     "heading": "{owner}",
-    "intro": "I am a student at KBTU (Kazakh-British Technical University) in Almaty. My major: TODO C-03.",
+    "intro": "I am a student at KBTU (Kazakh-British Technical University) in Almaty. My major: Computer Science.",
     "focusHeading": "What I am working on",
     "focus": "In autumn 2026 I am taking the Software Engineering course, where we practise Git, issues, code review and working with AI agents. As part of the course I work on the Smart Campus Room Availability Checker project, built with React and Vite.",
     "cta": {
@@ -130,12 +130,12 @@
       "heading": "University",
       "name": "Kazakh-British Technical University (KBTU)",
       "city": "Almaty",
-      "major": "Major: TODO C-03",
-      "year": "Year of study: TODO C-04"
+      "major": "Major: Computer Science",
+      "year": "Year of study: graduating in 2028"
     },
     "school": {
       "heading": "School",
-      "name": "TODO C-05",
+      "name": "NPhMS (РФМШ)",
       "note": "The school I finished before entering KBTU."
     },
     "courses": {
@@ -171,22 +171,22 @@
       "smartCampus": {
         "title": "Smart Campus Room Availability Checker",
         "summary": "An app for checking room availability, made as practice for the KBTU Software Engineering course. The work goes through issues, pull requests, and AI and human code review.",
-        "role": "TODO C-20"
+        "role": "Author: repository, issues, branches, pull requests and tests"
       },
       "jobBoard": {
         "title": "Job Board",
         "summary": "A full-stack job board: a FastAPI back end, a Next.js front end, PostgreSQL and Redis, deployed on Railway.",
-        "role": "TODO C-17"
+        "role": "Author (personal project)"
       },
       "certManagement": {
         "title": "HTTPS server in Go",
         "summary": "An HTTPS server written in Go that obtains Let's Encrypt certificates automatically.",
-        "role": "TODO C-18"
+        "role": "Author (personal project)"
       },
       "analyticsPipeline": {
         "title": "End-to-end analytics pipeline",
         "summary": "An end-to-end pipeline for analysing telecom events, built with Python, Docker and PostgreSQL.",
-        "role": "TODO C-19"
+        "role": "Author (personal project)"
       },
       "nfactorialBot": {
         "title": "Game bot for nFactorial AI Cup 2023",
@@ -209,22 +209,22 @@
     "intro": "What I do outside my courses.",
     "hobbies": {
       "heading": "Hobbies and interests",
-      "items": ["TODO C-21"]
+      "items": ["Skiing", "Chess"]
     },
     "achievements": {
       "heading": "Achievements",
-      "items": ["TODO C-22"]
+      "items": ["nFactorial Hackathon 2023 (game track)", "Silicon Valley - 2nd place", "FIRST Tech Challenge robotics, Central Asia - Think Award", "Step Hackathon - 1st place"]
     },
     "extracurricular": {
       "heading": "Extracurricular activities",
-      "items": ["TODO C-23"]
+      "items": ["MPD programming club"]
     }
   },
   "plans": {
     "heading": "Plans",
     "now": "Right now I am taking the Software Engineering course at KBTU (autumn 2026).",
-    "study": "Study plans: TODO C-24",
-    "career": "Career plans: TODO C-24",
+    "study": "Study plans: graduate from KBTU in 2028 and go deeper into system design and high-load systems.",
+    "career": "Career plans: work as a software engineer at a large technology company.",
     "cta": "Write to me"
   },
   "contact": {
